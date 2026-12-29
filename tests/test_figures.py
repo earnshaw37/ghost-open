@@ -9,7 +9,7 @@ import numpy as np
 from numpy.testing import assert_allclose
 from scipy.linalg import expm
 
-from ghost_open import adaptation, coarse, ep, reporters
+from ghost_open import adaptation, coarse, emergence, ep, reporters
 
 
 figures = runpy.run_path("scripts/make_figures.py")
@@ -19,6 +19,7 @@ NAMES = [
     "fig2_reporter_gauge_and_clocks.svg",
     "fig3_exceptional_point_tradeoffs.svg",
     "fig4_inference_and_clock_crossover.svg",
+    "fig5_emergence_and_lockin.svg",
 ]
 
 
@@ -124,3 +125,74 @@ def test_inference_and_clock_crossover():
     assert_allclose(hierarchy.lines[-3].get_ydata(), [12/5])
     assert_allclose(hierarchy.lines[-2].get_ydata(), [3163954811924/1054094808425])
     assert_allclose(hierarchy.lines[-1].get_xdata(), [10])
+
+
+def test_emergence_and_lockin_markers():
+    data = report("06_emergence")
+    share, defect, escape, trace, density = figures["emergence_and_lockin"]().axes
+
+    def check(line, x, y):
+        assert_allclose(line.get_xdata(), x)
+        assert_allclose(line.get_ydata(), y)
+
+    prediction = data["prediction"]
+    rates = prediction["slow"], prediction["fast"]
+    lags = share.lines[0].get_xdata()
+    for i, n in enumerate((16, 256, 4096)):
+        collective = [emergence.block_prediction(n, n, *rates, t) for t in lags]
+        check(share.lines[i], lags, [r["collective"]/r["full"] for r in collective])
+        check(defect.lines[4], lags, [r["closure"] for r in collective])
+        for line, k in ((defect.lines[i], 1), (defect.lines[3], n//4)):
+            check(line, lags, [emergence.block_prediction(n, k, *rates, t)["closure"]
+                               for t in lags])
+        for row in prediction["sweep"]:
+            if row["n"] == n:
+                j = np.argmin(abs(lags-row["lag"]))
+                assert_allclose([lags[j], share.lines[i].get_ydata()[j],
+                                 defect.lines[i].get_ydata()[j], defect.lines[3].get_ydata()[j]],
+                                [row["lag"], row["single"]["share"],
+                                 row["single"]["closure"], row["quarter"]["closure"]])
+
+    repair = data["repair"]
+    params = repair["h"], repair["j"], repair["mu"]
+    roots, barrier = emergence.scar_barrier(*params)
+    assert_allclose(roots, repair["roots"])
+    assert_allclose(barrier, repair["barrier"])
+    assert_allclose(escape.lines[0].get_ydata(), [barrier]*2)
+    counts = np.array([row["n"] for row in repair["sweep"]])
+    log_times = [emergence.log_escape_time(row["n"], row["start"], row["target"], *params)
+                 for row in repair["sweep"]]
+    assert_allclose(log_times, [row["log_mfpt"] for row in repair["sweep"]])
+    check(escape.lines[1], counts, log_times/counts)
+    check(escape.lines[2], [counts[-1]], [log_times[-1]/counts[-1]])
+
+    feedback = data["feedback"]
+    times = np.arange(0, feedback["end"]+feedback["step"]/2, feedback["step"])
+    assert_allclose(feedback["hopf_tau"], 5/6)
+    assert feedback["runs"]["flare"]["tau"] > feedback["hopf_tau"]
+    for i, name in enumerate(("pulse", "scar", "flare")):
+        run = feedback["runs"][name]
+        m, _ = emergence.feedback_trajectory(run["h"], run["j"], run["mu"], run["b"],
+                                             run["tau"], run["initial"], times)
+        check(trace.lines[i], times, m)
+        late = m[times >= feedback["late_start"]]
+        assert_allclose([times[m.argmax()], m.max(), late.mean(), np.ptp(late)],
+                        [run["peak_time"], run["peak_m"], run["late_mean_m"], run["late_range_m"]])
+
+    boundary = data["boundary"]
+    tasep, sim = boundary["tasep"], boundary["gillespie"]
+    n = tasep["n"]
+    assert n == 64 and sim["n"] == 16
+    assert tasep["alpha"] == boundary["r"] == sim["q"]/sim["p"] == 1/4
+    sites = np.arange(1, n+1)/n
+    check(density.lines[0], sites, list(map(float, emergence.tasep_density(n, tasep["alpha"]))))
+    assert_allclose(density.lines[0].get_ydata(), tasep["density"])
+    for i, r in enumerate((1, boundary["r"]), 1):
+        profile = emergence.exchange_law(n, n//2, r)[-1]
+        check(density.lines[i], sites, list(map(float, profile)))
+    pinned = next(row for row in boundary["sweep"] if row["n"] == n)
+    assert_allclose(density.lines[2].get_ydata(), pinned["density"])
+    args = {key: sim[key] for key in ("n", "m", "p", "q", "duration", "seed", "burn_in")}
+    observed = emergence.simulate_exchange(**args)[-1]
+    check(density.lines[3], np.arange(1, sim["n"]+1)/sim["n"], observed)
+    assert_allclose(observed, sim["density"])

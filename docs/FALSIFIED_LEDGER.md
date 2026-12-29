@@ -20,13 +20,18 @@ attributed to a particular author or community.
 | [4E](04_temporal_multiplexing_and_clocks.md) Real eigenvalues force a ceiling of 2 for every state count. | A five-state cycle with exits $(1,100,1,100,200)$ and readout $(-1,-600,-1,400,800)$ gives 2.38039 at $\omega=10$. | Every finite one-way five-cycle has $R<12/5$ at positive frequency. The supremum is $12/5$ even with real poles. For general chains $12/5\le B_5<2581/900<\csc^2(\pi/5)$. Equality at the lower endpoint remains open. |
 | [4F](04_temporal_multiplexing_and_clocks.md) The fast/slow optimum $T_M$ bounds every finite-rate chain. | At six states the shortcut example gives $534724499/178198660>3$. Removing the shortcut gives real poles and $3163954811924/1054094808425>3$. | $T_M=2\lfloor M^2/4\rfloor/M$ optimizes the separated limit. Six is the first one-way cycle length to beat it. The uniform one-way ring first exceeds it at ten. |
 | [5](05_non_hermitian_ep_sensing.md) Eigenvalue splitting forces divergent detection precision. | At fixed nonzero decay the steady covariance, spectral information integral and path rate remain finite through coalescence. | Full-state force information per time cancels drift gain exactly. Drift probes may gain or lose. Equilibrium provides no positive entropy denominator. |
+| [6A](06_emergence_and_lockin.md) A gain in effective information (EI) under uniform interventions implies a gain in stationary prediction. | A reversible noisy copy has two labels for zero. Uniform interventions put probability $1/3$ on one at the micro scale and $1/2$ at the macro scale. Macro EI is strictly higher, yet stationary mutual information is equal at both scales. | Under one stationary joint law, the data-processing inequality bounds the mutual information of the coarse present and future by that of the full states. |
+| [6B](06_emergence_and_lockin.md) Slow linear negative feedback guarantees a single pulse and full recovery. | With $h=0,J=8,\mu=1,\tau=32$, gain $b=1/2$ leaves a stable scar at $m=3/4$. In the driven Liénard example a Hopf bifurcation at $\tau=5/6$ gives recurrent flares above threshold. | At the same zero-input parameters, $b=4$ gives a pulse from $(m,w)=(3/10,0)$ and return to zero. In the driven example oscillations damp below threshold. |
+| [6C](06_emergence_and_lockin.md) Local asymmetric hopping suffices to pin a boundary. | In open TASEP at coexistence, $\alpha=\beta<1/2$, the shock wanders across the system. The finite density profile is nearly linear in the example. The exact position variance $N(N+2)/12$ belongs to the separate reflecting wall model. | At fixed particle count and fixed bias $0<q/p<1$, the stationary inversion count has an exponential tail uniform in system size. The boundary width is $O(1)$ in probability. |
 
 ## [Numerical / Stochastic Observation] How to challenge the results
 
 The [tests](../tests/) compare analytic responses with perturbed generators,
 condition the Gaussian observations as one vector, simulate reporter
 trajectories and telegraph events, search over six, twelve and twenty
-positive rates and readouts, and compare a spectral integral with likelihood scores. Small
-floating-point residuals in the [reports](../results/) are retained so
-that cancellations remain visible. The inequalities and limiting arguments
-are proved in the linked notes.
+positive rates and readouts, and compare a spectral integral with likelihood scores.
+For §6 they also solve finite stationary and first-passage equations,
+check inhibitor trajectories and compare exchange simulations with exact
+occupancies. Small floating-point residuals in the [reports](../results/)
+are retained so that cancellations remain visible. The inequalities and
+limiting arguments are proved in the linked notes.
