@@ -1,4 +1,4 @@
-"""Draw the vector figures from the five experiment reports and models."""
+"""Draw the vector figures from the experiment reports and models."""
 
 from io import StringIO
 import json
@@ -16,7 +16,7 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(Path("src")))
 
-from ghost_open import adaptation, clocks, coarse, ep, reporters
+from ghost_open import adaptation, clocks, coarse, emergence, ep, reporters
 
 
 INK, SLATE, GRID = "#142e43", "#455f73", "#dbe3e8"
@@ -423,6 +423,97 @@ def inference_and_clock_crossover():
     return fig
 
 
+def emergence_and_lockin():
+    data = report("06_emergence")
+    fig = Figure(figsize=(12.4, 9.6))
+    section(fig, .959, "A", "Collective prediction and escape from the scar state")
+    prediction = data["prediction"]
+    share = panel(fig, (.095, .759, .275, .116), "Stationary prediction and closure",
+                  "", "Collective share")
+    defect = panel(fig, (.095, .59, .275, .145), "", "Lag, τ", "Defect (nats)")
+    share.set(ylim=(-.06, 1.06), yticks=[0, .5, 1])
+    share.tick_params(axis="x", labelbottom=False)
+    # Linear near zero, logarithmic in the tails. The closed mode is exactly zero.
+    defect.set_yscale("asinh", linear_width=.000025)
+    defect.set_ylim(-.000015, .1)
+    log_axis(defect.yaxis, [0, .0001, .001, .01, .1])
+    for ax in (share, defect):
+        ax.set(xlim=(0, 8), xticks=range(9))
+    lags = np.linspace(.025, 8, 320)
+    sizes = sorted({row["n"] for row in prediction["sweep"]})
+
+    def predictions(n, k):
+        return [emergence.block_prediction(n, k, prediction["slow"], prediction["fast"], t)
+                for t in lags]
+
+    # The collective share depends on N alone at fixed lag. Only the
+    # one-site defect changes with N among the three readouts shown.
+    for n, color in zip(sizes, (BLUE, GREEN, RED)):
+        rows = predictions(n, 1)
+        share.plot(lags, [r["share"] for r in rows], color=color, label=f"N = {n}")
+        defect.plot(lags, [r["closure"] for r in rows], color=color, label=f"Site, N = {n}")
+    for k, label, color, style in (
+        (sizes[0]//4, "Quarter block", PURPLE, "--"),
+        (sizes[0], "Collective", SLATE, ":"),
+    ):
+        rows = predictions(sizes[0], k)
+        defect.plot(lags, [r["closure"] for r in rows], color=color, ls=style, label=label)
+    share.legend(loc="center left", bbox_to_anchor=(1, .5))
+    defect.legend(loc="center left", bbox_to_anchor=(1, .5))
+
+    repair = data["repair"]
+    rows = repair["sweep"]
+    escape = panel(fig, (.596, .59, .374, .285), "Cooperative repair and scar lock-in",
+                   "Number of cells, N", "Log escape time,  (ln τesc) / N")
+    counts = [row["n"] for row in rows]
+    escape.set(xscale="log", xlim=(17, 24000), ylim=(.03, .17), yticks=np.arange(.04, .17, .02))
+    log_axis(escape.xaxis, counts)
+    barrier = repair["barrier"]
+    escape.axhline(barrier, ls="--", color=SLATE, lw=1.4)
+    escape.plot(counts, [row["log_mfpt_per_cell"] for row in rows], "o-", color=RED,
+                ms=7, mec="white")
+    escape.text(45, .043, f"Continuum barrier   ΔΦ = {barrier:.6f}", color=SLATE, weight="bold")
+    low, _, high = repair["roots"]
+    escape.text(260, .146, f"Scar to repair   m = {high:.2f} → {low:.2f}", weight="bold")
+    escape.text(260, .127, f"At N = {counts[-1]},   ln τesc = {rows[-1]['log_mfpt']:.2f}",
+                color=RED)
+    last = rows[-1]["log_mfpt_per_cell"]
+    callout(escape, counts[-1], last, f"{last:.6f}", (-18, 27), RED)
+
+    section(fig, .476, "B", "Inhibitory feedback and spatial organization")
+    feedback = data["feedback"]
+    trace = panel(fig, (.095, .11, .374, .275), "Non-reciprocal inhibition",
+                  "Time after stimulus, t", "Active fraction, m(t)")
+    times = np.linspace(0, feedback["end"], round(feedback["end"]/feedback["step"])+1)
+    trace.set(xlim=(-3, feedback["end"]), ylim=(-.06, .96), xticks=range(0, 181, 30))
+    for name, color, y in (("pulse", GREEN, .09), ("scar", RED, .85), ("flare", BLUE, .54)):
+        run = feedback["runs"][name]
+        m, _ = emergence.feedback_trajectory(run["h"], run["j"], run["mu"], run["b"],
+                                             run["tau"], run["initial"], times)
+        trace.plot(times, m, color=color, lw=1.7)
+        label = f"{name.capitalize()}   b = {run['b']:g},  τ = {run['tau']:g}"
+        if name == "flare":
+            label += " > 5/6"
+        trace.text(35, y, label, color=color, weight="bold")
+
+    boundary = data["boundary"]
+    tasep, sim = boundary["tasep"], boundary["gillespie"]
+    n = tasep["n"]
+    pinned = next(row for row in boundary["sweep"] if row["n"] == n)
+    density = panel(fig, (.596, .11, .374, .275), f"Tissue boundaries at N = {n}",
+                    "Relative site position, i / N", "Mean occupancy, ⟨ηᵢ⟩")
+    density.set(xlim=(0, 1.02), ylim=(-.06, 1.06), xticks=np.linspace(0, 1, 5))
+    density.grid(False)
+    sites = np.arange(1, n+1)/n
+    density.plot(sites, tasep["density"], color=BLUE, label="Open TASEP  α=β=1/4")
+    density.plot(sites, np.full(n, pinned["m"]/n), color=SLATE, ls="--", label="Exchange   r = 1")
+    density.plot(sites, pinned["density"], color=GREEN, label="Pinned   r = 1/4")
+    density.plot(np.arange(1, sim["n"]+1)/sim["n"], sim["density"], "o", color=GREEN,
+                 ms=5, mfc="white", mew=1.3, label=f"Gillespie   N = {sim['n']}")
+    density.legend(loc="upper left", handlelength=1.5, handletextpad=.6)
+    return fig
+
+
 def svg_text(figure):
     """Keep vector objects and editable text. Omit RDF and generator metadata."""
     stream = StringIO()
@@ -438,7 +529,8 @@ def make_figures(output=Path("figures")):
     output.mkdir(exist_ok=True)
     with mpl.rc_context(STYLE):
         for index, draw in enumerate((adaptation_and_budgets, reporter_gauge_and_clocks,
-                                      exceptional_point_tradeoffs, inference_and_clock_crossover), 1):
+                                      exceptional_point_tradeoffs, inference_and_clock_crossover,
+                                      emergence_and_lockin), 1):
             path = output / f"fig{index}_{draw.__name__}.svg"
             path.write_text(svg_text(draw()), encoding="utf-8", newline="\n")
 

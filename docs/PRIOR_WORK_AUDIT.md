@@ -1,6 +1,6 @@
 # Prior work and priority audit
 
-This audit covers the 37 supplied registry-verified DOI records. It compares
+This audit covers the 41 supplied registry-verified DOI records. It compares
 the observable, model assumptions and conclusion of each claim with accessible
 papers, abstracts and indexed excerpts. Coverage varies by record, particularly
 for [6–8]. DOI verification identifies a paper. It does not verify a theorem
@@ -97,8 +97,20 @@ or establish priority.
    information. Study 5 fixes a positive stability margin and uses classical
    Gaussian snapshot and path laws. A threshold singularity would change
    those assumptions.
+6. **[Emergence](06_emergence_and_lockin.md).** Glauber [38] derives
+   two-time spin correlations for a kinetic Ising chain with local flips.
+   Section 6A uses a Gaussian field, for which the covariance determines
+   the entire prediction law. Hoel et al. [41] compare effective information
+   with uniform interventions at each scale. Coarse graining a single
+   stationary law instead fixes the input probabilities at both scales.
+   In §6C the open exclusion profile follows from the stationary matrix
+   weights of Derrida et al. [39]. Kolomeisky et al. [40] describe how
+   shocks move and how a delocalized domain wall on the coexistence line
+   gives a linear mean profile. The separate reflecting walk isolates
+   this effect. Closing the ends and fixing the particle count changes
+   the stationary ensemble.
 
-## B. Completed comparison within the 37-reference corpus
+## B. Completed comparison within the 41-reference corpus
 
 The audit found no matching statement for the following specific results
 under the same hypotheses. This is a bounded search result. It cannot
@@ -127,6 +139,17 @@ Section A remain prior work.
    $(1+\rho)(1+s_0)/(2g)$ for trajectory information rate, with separately
    optimized unit whitened probes at fixed margin $g$ and housekeeping
    rate $\sigma>0$. Here $s_0=\sigma/(2g)$ and $\rho=\sqrt{s_0/(1+s_0)}$.
+6. **[Emergence](06_emergence_and_lockin.md).** The reversible three-label
+   example with exponentiated gap $5^5 7^7/6^{12}$ and the comparison of
+   slow-mode share with Gaussian closure and two-step memory defects.
+   Section 6B gives the escape exponent for a factored cubic drift and
+   explicit pulse, scar and Hopf certificates for the capped inhibitor.
+   Section 6C pairs the open profile with finite Euler-product bounds
+   on inversion tails and second moments uniform in both the particle
+   and vacancy counts. The comparison concerns these particular
+   formulas and combinations. Data processing,
+   birth–death passage sums, Liénard theory, the TASEP matrix ansatz and
+   Gaussian $q$-binomial identities are classical.
 
 ## Supplied references
 
@@ -167,3 +190,7 @@ Section A remain prior work.
 35. Marsland, R., III, Cui, W., & Horowitz, J. M. (2019). *The thermodynamic uncertainty relation in biochemical oscillations*. J. R. Soc. Interface, 16(154), 20190098. [doi:10.1098/rsif.2019.0098](https://doi.org/10.1098/rsif.2019.0098)
 36. Zhang, M., Sweeney, W., Hsu, C. W., Yang, L., Stone, A. D., & Jiang, L. (2019). *Quantum noise theory of exceptional point amplifying sensors*. Phys. Rev. Lett., 123(18), 180501. [doi:10.1103/PhysRevLett.123.180501](https://doi.org/10.1103/PhysRevLett.123.180501)
 37. Chen, C., Jin, L., & Liu, R.-B. (2019). *Sensitivity of parameter estimation near the exceptional point of a non-Hermitian system*. New J. Phys., 21(8), 083002. [doi:10.1088/1367-2630/ab32ab](https://doi.org/10.1088/1367-2630/ab32ab)
+38. Glauber, R. J. (1963). *Time-dependent statistics of the Ising model*. J. Math. Phys., 4(2), 294–307. [doi:10.1063/1.1703954](https://doi.org/10.1063/1.1703954)
+39. Derrida, B., Evans, M. R., Hakim, V., & Pasquier, V. (1993). *Exact solution of a 1D asymmetric exclusion model using a matrix formulation*. J. Phys. A: Math. Gen., 26(7), 1493–1517. [doi:10.1088/0305-4470/26/7/011](https://doi.org/10.1088/0305-4470/26/7/011)
+40. Kolomeisky, A. B., Schütz, G. M., Kolomeisky, E. B., & Straley, J. P. (1998). *Phase diagram of one-dimensional driven lattice gases with open boundaries*. J. Phys. A: Math. Gen., 31(33), 6911–6919. [doi:10.1088/0305-4470/31/33/003](https://doi.org/10.1088/0305-4470/31/33/003)
+41. Hoel, E. P., Albantakis, L., & Tononi, G. (2013). *Quantifying causal emergence shows that macro can beat micro*. Proc. Natl. Acad. Sci. USA, 110(49), 19790–19795. [doi:10.1073/pnas.1314922110](https://doi.org/10.1073/pnas.1314922110)

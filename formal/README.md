@@ -15,7 +15,7 @@ cached files. The proofs use exact rational arithmetic and Lean's kernel.
 
 ## [Exact Theorem / Analytical Proof] Scope of the certificates
 
-The modules cover finite algebra in all five studies. The proofs use
+The modules cover finite algebra in all six studies. The proofs use
 integers, rationals and, for the channel inequalities, ordered fields from
 Lean's bundled library. The notes supply the continuous-time arguments
 and the passage from the models to the certified formulas.
@@ -186,3 +186,29 @@ matched oscillator's $1/[g(1+s_0)]$ and $1/(2g)$ and with the reciprocal
 force value $1/g$. `zeroCost` checks the isotropic case. Real orthogonal
 reduction, existence of the real optimizer and the statistical meaning of
 the traces are established in the notes.
+
+### [Cross-scale prediction, repair and sorting, §6](../docs/06_emergence_and_lockin.md)
+
+In [Emergence](GhostOpen/Emergence.lean), `reversibleCopy` checks detailed
+balance and the output probabilities under the two uniform interventions.
+`interventionGap` compares the exponentiated information values.
+For two rational decay factors, `closureGap` gives the excess of the
+second-lag correlation over the squared first-lag correlation,
+$w(1-w)(a-b)^2$. `hiddenPrediction` proves that the ratio of scalar to
+full-state prediction error variances exceeds one for $0<w<1$ and
+$0<b<a<1$.
+
+The module checks the recruitment fold at $J=4\mu$, the positive-leak
+cubic and one step of the passage-time recursion. The feedback proofs
+cover fixed points, signs for pulse growth and return, the trace crossing
+at $\tau=5/6$ and the Liénard energy identity and sign conditions.
+The notes give the Gaussian conditioning, escape asymptotics and
+continuous-time arguments for recovery and periodic orbits.
+
+`shockStationary` and `shockVariance` give the uniform law and variance
+$N(N+2)/12$ for a reflecting wall. The notes derive the finite open
+TASEP profile separately. For conserved exchange, `localBalance` checks
+adjacent swaps and `qBinomialProduct` proves the partition product with
+denominators cleared. For rational $0<r<s<1$, `uniformEnergyBounds`
+bounds the inversion tail and second moment independently of the
+particle and vacancy counts.

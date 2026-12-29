@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the five numerical reports from the repository root."""
+"""Regenerate the six numerical reports from the repository root."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path("src")))
 
-from ghost_open import adaptation, clocks, coarse, ep, reporters
+from ghost_open import adaptation, clocks, coarse, emergence, ep, reporters
 
 
 def compact(data):
@@ -25,7 +25,7 @@ def compact(data):
 def main():
     output = Path("results")
     output.mkdir(exist_ok=True)
-    for index, module in enumerate((adaptation, coarse, reporters, clocks, ep), 1):
+    for index, module in enumerate((adaptation, coarse, reporters, clocks, ep, emergence), 1):
         name = module.__name__.split(".")[-1]
         report = {"classification": "[Numerical / Stochastic Observation]",
                   "checks": compact(module.experiment())}
