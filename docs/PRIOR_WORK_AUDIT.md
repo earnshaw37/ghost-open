@@ -1,9 +1,10 @@
 # Prior work and priority audit
 
-The 28 DOI records below are the supplied registry-verified set.
-Section A identifies the relevant results and their scope. Section B
-lists comparisons still unresolved within this set. A verified DOI
-establishes a bibliographic record. It cannot establish priority.
+This audit covers the 37 supplied registry-verified DOI records. It compares
+the observable, model assumptions and conclusion of each claim with accessible
+papers, abstracts and indexed excerpts. Coverage varies by record, particularly
+for [6–8]. DOI verification identifies a paper. It does not verify a theorem
+or establish priority.
 
 ## A. Established results and scope of the derivations
 
@@ -23,13 +24,25 @@ establishes a bibliographic record. It cannot establish priority.
    adaptation error. Switching can cost energy. Bo et al. [20] bound
    the extra information stored by a sensory memory in terms of
    dissipation, a different quantity from a transient cross-response.
+   Tu et al. [29] model chemotactic linear response to time-varying inputs
+   with methylation providing integral feedback. The absolute concentration
+   robustness criterion of Shinar and Feinberg [30] concerns a species whose
+   concentration is invariant across positive steady states of a mass-action
+   network. Neither property fixes a transient peak. For Langevin systems,
+   Harada and Sasa [31] connect dissipation to mean drift and the integrated
+   spectral violation of the velocity fluctuation–response relation. The
+   signed log-sensitivity area in §1A measures a different quantity.
 2. **[Sensing](02_coarse_graining_ceo_control.md).** The CEO problem [6]
    and its quadratic Gaussian results [7, 8] provide the distributed
    coding comparison, including the order of limits in sensor count
    and rate. Nair and Evans [9] and Tatikonda and Mitter [21] treat
    feedback stabilization under communication constraints. The scalar
-   unstable-mode rate $\log_2 g$ is classical. The finite-sensor comparison
-   here fixes Gaussian test channels and a common prediction history.
+   unstable-mode rate $\log_2 g$ is classical. For noisy links Sahai and
+   Mitter [32] show how stabilization depends on anytime capacity, including
+   how fast decoding errors decay with delay under the specified information
+   pattern. Study 2 prescribes per-step Gaussian test channels and a common
+   prediction history. Its marginal and joint information charges do not
+   optimize over causal codes or characterize noisy-link capacity.
 3. **[Reporters](03_reporter_lag_gauge_triad.md).** Dunlop et al. [22]
    use lagged cross-correlations of fluorescent reporters to study
    regulation in living cells. In such measurements unequal protein
@@ -42,7 +55,10 @@ establishes a bibliographic record. It cannot establish priority.
    alone can circulate even when they are non-Markovian. Battle et al. [11]
    and Gnesotto et al. [12] discuss circulation as evidence
    of broken detailed balance. The cancellation of channel phases is
-   Jennison's closure phase [10] applied to cross-spectra.
+   Jennison's closure phase [10] applied to cross-spectra. Pomeau [33]
+   tests time reversal by comparing multi-time correlations with their
+   time-reversed counterparts. Our loop multiplies three pair spectra.
+   Its phase invariance depends on the separate linear channel model.
 4. **[Clocks](04_temporal_multiplexing_and_clocks.md).** Promoter decoding
    of transcription-factor dynamics is studied in [13]. Colquhoun and
    Hawkes [24] derive relaxation modes and Lorentzian components of
@@ -59,7 +75,12 @@ establishes a bibliographic record. It cannot establish priority.
    discuss the stochastic spectral region and propose an affinity-dependent
    ellipse with perturbative and numerical support. The general refinements
    in those papers are conjectural there. Pole constraints alone leave
-   scalar spectral weights undetermined.
+   scalar spectral weights undetermined. In particular, the uniform-ring
+   rotation-to-decay ratio in [14] also enters §4B. Cao et al. [34] relate
+   phase diffusion to free energy dissipated per period. Marsland et al.
+   [35] use the thermodynamic uncertainty relation to bound the precision
+   of cycle timing. Study 4 optimizes the scalar power ratio
+   $S(\omega)/S(0)$ over readouts, which can peak even with real poles.
 5. **[Exceptional points](05_non_hermitian_ep_sensing.md).** Petermann
    excess noise [15], limits to precision gains from eigenvalue splitting
    [16–18] and noise in exceptional-point sensors [28] motivate the
@@ -69,33 +90,43 @@ establishes a bibliographic record. It cannot establish priority.
    bounds response using fluctuations and relative entropy between
    perturbed and reference laws. Identifying that divergence with a
    housekeeping rate would require an additional argument.
+   Zhang et al. [36] propagate signal and noise through a quantum
+   input–output model and obtain enhanced sensitivity for an EP amplifier
+   near lasing threshold. Chen et al. [37] show how mode coalescence can
+   cancel the singular splitting susceptibility in quantum Fisher
+   information. Study 5 fixes a positive stability margin and uses classical
+   Gaussian snapshot and path laws. A threshold singularity would change
+   those assumptions.
 
-## B. Specific comparisons still open
+## B. Completed comparison within the 37-reference corpus
 
-1. **[待核 / TO-VERIFY]** Match the sharp zero-final-response bound
-   $(1-|\rho_{xy}|)/2$ for reducible reversible dynamics, its limiting
-   realizations and the six-state driven breach with fixed symmetric
-   rate prefactors.
-2. **[待核 / TO-VERIFY]** Under equal shares of a fixed positive marginal
-   budget, match the eventual precision decline iff
-   $\sigma_\theta^2/\sigma_\xi^2>1$, the stabilization threshold
-   $\frac{k}{2}\log_2(1+(g^2-1)/k)$ and removal of both effects by a joint
-   charge under the same test channels.
-3. **[待核 / TO-VERIFY]** Match the identical two-model path law and
-   velocity-lifted $D_0+rT$, the driven $7/25$ complete-graph blind spot,
-   and closure-loop inference with the $1-K^{-2}$ Gaussian factor,
-   fourth-cumulant correction and linear-time distinct-block deletions.
-   General Wick pairing, inclusion–exclusion and jackknifing are standard.
-4. **[待核 / TO-VERIFY]** Match sharp scalar PSD/DC bounds
-   $1+\tanh^2(|A|/6)/3$ and $1+\tanh^2(A_*/8)$ for three and four states,
-   the five-state real-pole limit $12/5$, the separated-block optimum
-   $2\lfloor M^2/4\rfloor/M$, its finite six-state violations and the
-   first uniform-ring crossing at ten. The exact $B_5$ remains open here.
-5. **[待核 / TO-VERIFY]** Match the simultaneous two-dimensional optima
-   $(1+\rho)/g$ for static squared SNR and $(1+\rho)(1+s_0)/(2g)$ for
-   trajectory FI rate at fixed stability margin $g$ and housekeeping rate
-   $\sigma>0$, optimizing the respective unit whitened probes. Here
-   $s_0=\sigma/(2g)$ and $\rho=\sqrt{s_0/(1+s_0)}$.
+The audit found no matching statement for the following specific results
+under the same hypotheses. This is a bounded search result. It cannot
+establish priority outside the corpus or exclude a match in material
+unavailable for inspection. Standard methods and overlapping results in
+Section A remain prior work.
+
+1. **Adaptation.** The sharp normalized transient bound $(1-|\rho|)/2$
+   under zero final response in reducible reversible dynamics, its limiting
+   examples and the driven six-state breach with fixed symmetric prefactors.
+2. **Sensing.** Eventual precision decline exactly for $r>1$ at equal
+   positive marginal shares, the bit threshold
+   $\frac{k}{2}\log_2(1+(g^2-1)/k)$, and removal of both effects by charging
+   the same test channels jointly.
+3. **Reporters.** The equal two-channel path laws and velocity-lifted
+   reversal divergence $D_0+rT$, the fully connected $7/25$ blind spot, and
+   the $1-K^{-2}$ Gaussian loop factor with its fourth-cumulant correction
+   and linear-time distinct-block estimator.
+4. **Clocks.** Sharp scalar peak-to-DC bounds $1+\tanh^2(|A|/6)/3$ and
+   $1+\tanh^2(A_*/8)$ at three and four states, the one-way five-cycle
+   supremum $12/5$, the separated optimum $2\lfloor M^2/4\rfloor/M$,
+   its first one-way breach at six and the uniform-ring crossing at ten.
+   The general five-state supremum is still undetermined here.
+5. **Exceptional points.** Simultaneous attainment by one drift of the
+   two-dimensional optima $(1+\rho)/g$ for static squared SNR and
+   $(1+\rho)(1+s_0)/(2g)$ for trajectory information rate, with separately
+   optimized unit whitened probes at fixed margin $g$ and housekeeping
+   rate $\sigma>0$. Here $s_0=\sigma/(2g)$ and $\rho=\sqrt{s_0/(1+s_0)}$.
 
 ## Supplied references
 
@@ -127,3 +158,12 @@ establishes a bibliographic record. It cannot establish priority.
 26. Uhl, M., & Seifert, U. (2019). *Affinity-dependent bound on the spectrum of stochastic matrices*. J. Phys. A: Math. Theor., 52(40), 405002. [doi:10.1088/1751-8121/ab3a7a](https://doi.org/10.1088/1751-8121/ab3a7a)
 27. Dechant, A., & Sasa, S.-i. (2020). *Fluctuation–response inequality out of equilibrium*. Proc. Natl. Acad. Sci. USA, 117(12), 6430–6436. [doi:10.1073/pnas.1918386117](https://doi.org/10.1073/pnas.1918386117)
 28. Wiersig, J. (2020). *Review of exceptional point-based sensors*. Photonics Res., 8(9), 1457–1467. [doi:10.1364/PRJ.396115](https://doi.org/10.1364/PRJ.396115)
+29. Tu, Y., Shimizu, T. S., & Berg, H. C. (2008). *Modeling the chemotactic response of Escherichia coli to time-varying stimuli*. Proc. Natl. Acad. Sci. USA, 105(39), 14855–14860. [doi:10.1073/pnas.0807569105](https://doi.org/10.1073/pnas.0807569105)
+30. Shinar, G., & Feinberg, M. (2010). *Structural sources of robustness in biochemical reaction networks*. Science, 327(5971), 1389–1391. [doi:10.1126/science.1183372](https://doi.org/10.1126/science.1183372)
+31. Harada, T., & Sasa, S.-i. (2005). *Equality connecting energy dissipation with a violation of the fluctuation-response relation*. Phys. Rev. Lett., 95(13), 130602. [doi:10.1103/PhysRevLett.95.130602](https://doi.org/10.1103/PhysRevLett.95.130602)
+32. Sahai, A., & Mitter, S. (2006). *The necessity and sufficiency of anytime capacity for stabilization of a linear system over a noisy communication link—Part I: Scalar systems*. IEEE Trans. Inf. Theory, 52(8), 3369–3395. [doi:10.1109/TIT.2006.878169](https://doi.org/10.1109/TIT.2006.878169)
+33. Pomeau, Y. (1982). *Symétrie des fluctuations dans le renversement du temps*. J. Phys. France, 43(6), 859–867. [doi:10.1051/jphys:01982004306085900](https://doi.org/10.1051/jphys:01982004306085900)
+34. Cao, Y., Wang, H., Ouyang, Q., & Tu, Y. (2015). *The free-energy cost of accurate biochemical oscillations*. Nat. Phys., 11(9), 772–778. [doi:10.1038/nphys3412](https://doi.org/10.1038/nphys3412)
+35. Marsland, R., III, Cui, W., & Horowitz, J. M. (2019). *The thermodynamic uncertainty relation in biochemical oscillations*. J. R. Soc. Interface, 16(154), 20190098. [doi:10.1098/rsif.2019.0098](https://doi.org/10.1098/rsif.2019.0098)
+36. Zhang, M., Sweeney, W., Hsu, C. W., Yang, L., Stone, A. D., & Jiang, L. (2019). *Quantum noise theory of exceptional point amplifying sensors*. Phys. Rev. Lett., 123(18), 180501. [doi:10.1103/PhysRevLett.123.180501](https://doi.org/10.1103/PhysRevLett.123.180501)
+37. Chen, C., Jin, L., & Liu, R.-B. (2019). *Sensitivity of parameter estimation near the exceptional point of a non-Hermitian system*. New J. Phys., 21(8), 083002. [doi:10.1088/1367-2630/ab32ab](https://doi.org/10.1088/1367-2630/ab32ab)

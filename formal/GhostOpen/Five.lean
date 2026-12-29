@@ -1,4 +1,4 @@
-/- Separated blocks and finite-rate examples in §§4E–4F. -/
+/- Spectral bounds, separated blocks and finite-rate examples in §§4E–4F. -/
 namespace GhostOpen.Five
 
 /-- Characteristic polynomial of the one-way cycle after clearing denominators. -/
@@ -54,6 +54,110 @@ theorem blockGap (x y : Rat) :
     5*(3*x^2 + 4*y^2) ≤ 12*(2*x^2 + 2*x*y + 3*y^2) := by
   have h : 0 ≤ (3*x + 4*y)^2 := Lean.Grind.OrderedRing.sq_nonneg
   grind
+
+/-- Summing around the cycle cancels the last four terms. -/
+theorem powerRow (x y x' y' m f : Rat) (hr : f = x-x'-m*y) (hi : y'-y = m*x) :
+    2*f*x = (x-x')^2+(y-y')^2 + x^2+y^2-x'^2-y'^2 := by
+  grind
+
+/-- The exceptional corner in §4E has large inverse rates at positions 1 and 3. -/
+def corner (u v w s t : Rat) :=
+  97*u^2 + 71*v^2 + 97*w^2 + 47*s^2 + 71*t^2 +
+  2*(-42*u*v + 62*u*w - 21*u*s - 63*u*t - 42*v*w - 56*w*s - 28*w*t + 12*s*t)
+
+private theorem sq (r : Rat) : 0 ≤ r^2 := Lean.Grind.OrderedRing.sq_nonneg
+
+/-- LDL decomposition in coordinate order 2,5,1,3,4. -/
+theorem cornerSOS (u v w s t : Rat) : 0 ≤ 168 * corner u v w s t := by
+  have h₁ := sq (71*v - 42*u - 42*w)
+  have h₂ := sq (71*t - 63*u - 28*w + 12*s)
+  have h₃ := sq (1154*u + 874*w - 735*s)
+  have h₄ := sq (60619*w - 50831*s)
+  have h₅ := sq s
+  unfold corner
+  grind
+
+/-- Quartic expansions for the interval transform, before scaling
+    each column i by the positive constant 16^(4-i). -/
+theorem boxColumns (a b s t : Rat) :
+    (s+t)^4 = s^4 + 4*s^3*t + 6*s^2*t^2 + 4*s*t^3 + t^4 ∧
+    (a*s+b*t)*(s+t)^3 =
+      a*s^4 + (3*a+b)*s^3*t + (3*a+3*b)*s^2*t^2 + (a+3*b)*s*t^3 + b*t^4 ∧
+    (a*s+b*t)^2*(s+t)^2 =
+      a^2*s^4 + (2*a^2+2*a*b)*s^3*t + (a^2+4*a*b+b^2)*s^2*t^2 +
+      (2*a*b+2*b^2)*s*t^3 + b^2*t^4 ∧
+    (a*s+b*t)^3*(s+t) =
+      a^3*s^4 + (a^3+3*a^2*b)*s^3*t + (3*a^2*b+3*a*b^2)*s^2*t^2 +
+      (3*a*b^2+b^3)*s*t^3 + b^3*t^4 ∧
+    (a*s+b*t)^4 =
+      a^4*s^4 + 4*a^3*b*s^3*t + 6*a^2*b^2*s^2*t^2 + 4*a*b^3*s*t^3 + b^4*t^4 := by
+  grind
+
+/-- The all-t term survives even at the included upper endpoints.
+    Other coefficient times monomial pairs are collected in rest. -/
+theorem boxPositive {u v w s t lead : Rat} (hu : 0 < u) (hv : 0 < v)
+    (hw : 0 < w) (hs : 0 < s) (ht : 0 < t) (hl : 0 < lead)
+    (rest : List (Rat × Rat)) (h : ∀ p ∈ rest, 0 ≤ p.1 ∧ 0 ≤ p.2) :
+    0 < lead*(u*v*w*s*t)^4 + (rest.map fun p => p.1*p.2).sum := by
+  have hp := Rat.mul_pos hl (Rat.pow_pos (n := 4)
+    (Rat.mul_pos (Rat.mul_pos (Rat.mul_pos (Rat.mul_pos hu hv) hw) hs) ht))
+  have hr : 0 ≤ (rest.map fun p => p.1*p.2).sum := by
+    induction rest with
+    | nil => simp
+    | cons p ps ih =>
+      simp only [List.forall_mem_cons] at h
+      exact Rat.add_nonneg (Rat.mul_nonneg h.1.1 h.1.2) (ih h.2)
+  grind
+
+/-- Convert the strengthened determinant bound into the strict spectral ratio. -/
+theorem finiteRatio {dc dx dy : Rat} (hd : 0 < dc) (hy : 0 ≤ dy)
+    (gap : 5*dx + 6*dy < 12*dc) : (dx+dy)/dc < 12/5 := by
+  apply (Rat.div_lt_iff hd).mpr
+  grind
+
+/- General five-state comparison. Keep the least vertex first in each word. -/
+private def words : Nat → List Nat → List (List Nat)
+  | 0, _ => [[]]
+  | k+1, pool => pool.flatMap fun i =>
+      (words k (pool.erase i)).map (i :: ·)
+
+def partners : List (List Nat) :=
+  ([2,3,4,5].flatMap fun k => words k (List.range 5)).filter fun c =>
+    c != [0,1,2,3,4] && c.tail.all (c.head! < ·)
+
+private def lap (c : List Nat) (i j : Nat) : Int :=
+  if i == j then (if c.contains i then 1 else 0)
+  else if (c.zip (c.tail ++ [c.head!])).contains (i,j) then -1 else 0
+
+/-- Gaussian integer entries of 41(H+Hᵀ)+30i(H−Hᵀ). -/
+def entry (c : List Nat) (i j : Nat) : Int × Int :=
+  let h := fun i j => 54 * lap [0,1,2,3,4] i j + lap c i j
+  (41*(h i j + h j i), 30*(h i j - h j i))
+
+/-- First-row expansion. A right fold subtracts the successive cofactors. -/
+private def det (a : Nat → Nat → Int × Int) : List Nat → List Nat → Int × Int
+  | [], _ => (1,0)
+  | i :: is, js => js.foldr (fun j s =>
+      let u := a i j
+      let v := det a is (js.erase j)
+      (u.1*v.1 - u.2*v.2 - s.1, u.1*v.2 + u.2*v.1 - s.2)) (0,0)
+
+def minor (c : List Nat) (n : Nat) : Int × Int :=
+  det (entry c) (List.range n) (List.range n)
+
+set_option maxHeartbeats 4000000 in
+theorem mixedCycles :
+    partners.length = 83 ∧
+    partners.all (fun c => [1,2,3,4].all fun n =>
+      let d := minor c n
+      decide (0 < d.1) && d.2 == 0) = true := by
+  decide +kernel
+
+theorem sectorArithmetic :
+    (12/5 : Rat) < (31/20)^2 ∧ (3 : Rat)/54 = 1/18 ∧
+    (1+1/18 : Rat)*(31/20+171/1800)^2 < 2581/900 ∧
+    (1 : Rat)+(41/30)^2 = 2581/900 := by
+  decide +kernel
 
 end GhostOpen.Five
 

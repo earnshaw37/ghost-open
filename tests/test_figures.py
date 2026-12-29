@@ -121,5 +121,6 @@ def test_inference_and_clock_crossover():
     rows = report("04_clocks")["hierarchy"]
     assert [row["states"] for row in rows] == list(range(2, 15))
     assert_allclose(hierarchy.lines[0].get_ydata(), 1/np.sin(np.pi/np.arange(2, 15))**2)
-    assert_allclose(hierarchy.lines[-2].get_ydata(), [534724499/178198660])
+    assert_allclose(hierarchy.lines[-3].get_ydata(), [12/5])
+    assert_allclose(hierarchy.lines[-2].get_ydata(), [3163954811924/1054094808425])
     assert_allclose(hierarchy.lines[-1].get_xdata(), [10])

@@ -1,4 +1,4 @@
-# ghost-open
+# Information, dissipation and biological feedback
 
 Five self-contained studies of how dissipation, observation and communication
 constrain biological feedback. Each study separates what the physical dynamics
@@ -14,7 +14,7 @@ In the third column, each *falsified hypothesis* is followed by its counterexamp
 | [1. Adaptation](docs/01_adaptation_and_bode_wall.md) | Reversible conjugate self-response cannot adapt. The sharp normalized cross-response envelope is $(1+\lvert\rho\rvert)/2$. | *Driving lowers the sensitivity integral.* The rotating loop keeps it at zero even at entropy rate 200.<br>*Exact adaptation needs steady dissipation.* A reversible receptor–memory readout adapts to every step.<br>*The $1/2$ ceiling survives driving.* Two driven rings exceed it in magnitude with zero DC response. | [Passive peak 0.49973, driven cross-response −3.47115](results/01_adaptation.json) |
 | [2. Sensing budgets](docs/02_coarse_graining_ceo_control.md) | With equal independent Gaussian channels and positive total marginal rate, precision eventually declines exactly when signal variance exceeds private noise variance. A joint information charge removes the decline and the stabilization gap. | *More sensors always improve precision.* At four total bits and variance ratio five, three independently compressed sensors lose to two.<br>*Equal total rates imply equal stability.* With eight sensors and growth factor two, pooling and separate coding have thresholds of $1$ and $4\log_2(11/8)$ bits per step. | [At 1.25 bits per step only physical averaging stabilizes among the two marginal-rate designs](results/02_coarse.json) |
 | [3. Reporter lag](docs/03_reporter_lag_gauge_triad.md) | Three-channel closure phase cancels separate filter phases. Distinct blocks give an unbiased loop estimate in linear time. | *Reporter circulation proves bath dissipation.* With unequal lags, a reversible bath reproduces the entire two-channel path law of a driven model.<br>*A real spectral loop proves equilibrium.* A driven bath with all three spectral edges has a real loop at every frequency.<br>*One periodogram detects driving.* Its loop is always real. | [At 256 blocks the loop rejects 4.64% on the lagged null and 99.95% on the driven ring](results/03_reporters.json) |
-| [4. Stochastic clocks](docs/04_temporal_multiplexing_and_clocks.md) | Sharp scalar peak-to-DC suprema for two, three and four states are $1$, $4/3$ and $2$. With maximum absolute cycle affinity $A_*$ the three- and four-state bounds sharpen to $1+\tanh^2(A_*/6)/3$ and $1+\tanh^2(A_*/8)$. | *Peaks require complex poles.* A three-state chain with only real eigenvalues peaks away from DC. Alternating four-state spikes approach 2 with real poles.<br>*Real spectra enforce a ceiling of 2 at any size.* Five states give 2.38039.<br>*The separated fast/slow optimum bounds all rates.* Six states exceed 3.<br>*Two means require driving.* Two telegraph controls suffice. | [Five-state search 2.39971 and first uniform-ring crossing at ten states](results/04_clocks.json) |
+| [4. Stochastic clocks](docs/04_temporal_multiplexing_and_clocks.md) | Sharp scalar peak-to-DC suprema for two, three and four states are $1$, $4/3$ and $2$. With maximum absolute cycle affinity $A_*$ the three- and four-state bounds sharpen to $1+\tanh^2(A_*/6)/3$ and $1+\tanh^2(A_*/8)$. The one-way five-cycle supremum is $12/5$. | *Peaks require complex poles.* A three-state chain with only real eigenvalues peaks away from DC. Alternating four-state spikes approach 2 with real poles.<br>*Real spectra enforce a ceiling of 2 at any size.* Five states give 2.38039.<br>*The separated fast/slow optimum bounds all rates.* A six-cycle with real poles exceeds 3.<br>*Two means require driving.* Two telegraph controls suffice. | [Twenty-rate five-state search 2.399991](results/04_clocks.json) |
 | [5. Exceptional points](docs/05_non_hermitian_ep_sensing.md) | At fixed margin and positive entropy production a defective drift attains sharp two-dimensional optima for aligned static SNR² and trajectory Fisher information. | *Square-root eigenvalue splitting forces Fisher information to diverge.* At fixed positive decay and coupling, snapshot information and the trajectory information rate stay finite through coalescence. Some probe directions lose precision. | [At unit decay and coupling 2, snapshot FI 1.75 and path rate 1.5](results/05_ep.json) |
 
 The [falsification ledger](docs/FALSIFIED_LEDGER.md) records the hypotheses,
@@ -22,6 +22,16 @@ counterexamples and scope of the surviving statements. Labels apply to the
 claims in their section or table column. Numerical reports include model
 predictions alongside numerical estimates. They provide no evidence of priority
 or empirical validation in living systems.
+
+### [Exact Theorem / Analytical Proof] Where the clock bound changes
+
+For every one-way five-cycle with finite positive rates, every nonconstant
+real readout and every positive frequency, $S(\omega)/S(0)<12/5$.
+A family with real poles approaches $12/5$. **Six is the first one-way
+cycle length** to beat the separated fast/slow optimum
+$T_M=2\lfloor M^2/4\rfloor/M$. The uniform ring first beats it at ten.
+For unrestricted generators [§4E](docs/04_temporal_multiplexing_and_clocks.md)
+gives $12/5\le B_5<2581/900<\csc^2(\pi/5)$. Whether $B_5=12/5$ is open.
 
 ## Diagnostic figures
 
@@ -45,8 +55,16 @@ With NumPy, SciPy, Matplotlib and pytest installed, the commands after
 installation work directly from the source tree. The [Lean package](formal/README.md)
 builds offline with Lean 4.37.1 using `cd formal && lake build`. Pytest runs a
 clean build when Lake is on the search path and otherwise skips that test.
-The certificates cover exact finite algebra. Continuous-time arguments and
-the general four-state bound are proved in the notes.
+All five studies have finite algebra certificates. In particular,
+[Sensing](formal/GhostOpen/Sensing.lean) checks both channel inequalities,
+the first sensor comparison and budget witnesses.
+[Five](formal/GhostOpen/Five.lean) checks the corner sum of squares,
+quartic expansions and all 83 mixed-cycle tests.
+[Ep](formal/GhostOpen/Ep.lean) checks covariance, information and cost
+identities, both optimality inequalities and attaining rational directions.
+The [integer checker](tests/test_five_certificate.py) performs the
+five-cycle determinant interpolation and 105 box checks. The notes give
+the spectral reductions, real-parameter proofs and continuous-time limits.
 
 The runner uses fixed seeds and writes five sorted JSON reports with twelve
 significant digits. Floating-point residuals and optimizer paths may vary
@@ -65,16 +83,39 @@ evaluates the models without embedding generation metadata.
 
 `adaptation` and `clocks` use Markov generators with zero row sums. `reporters.markov_spectrum` checks for zero column sums at runtime.
 
-## Bibliography verification checklist
+## Completed prior-work comparison
 
-The [prior-work audit](docs/PRIOR_WORK_AUDIT.md) compares 28 supplied
-DOI-verified references. Priority remains unresolved for these specific results.
+### A. Established results
 
-- [ ] [待核 / TO-VERIFY] The sharp reducible exact-adaptation envelope $(1-|\rho|)/2$ and fixed-prefactor driven breach.
-- [ ] [待核 / TO-VERIFY] The finite-sensor decline criterion and stabilization gap under equal marginal charges versus a joint charge.
-- [ ] [待核 / TO-VERIFY] Identical reporter path laws, the $7/25$ blind spot and the Gaussian loop bias versus distinct-block inference.
-- [ ] [待核 / TO-VERIFY] Sharp three- and four-state affinity bounds, the five-state limit, six-state violations and ten-state uniform-ring crossing.
-- [ ] [待核 / TO-VERIFY] Simultaneous static SNR² and trajectory information optima at fixed decay margin and housekeeping rate.
+Numbers refer to the [37-reference audit](docs/PRIOR_WORK_AUDIT.md).
+
+| Study | Closest comparisons in the expanded corpus |
+|---|---|
+| 1 | Chemotactic response and integral feedback [29], structural absolute concentration robustness [30] and the spectral fluctuation–response measure of dissipation [31] address different aspects of adaptation and cost. |
+| 2 | Data-rate theorems [9, 21] and anytime capacity for noisy links [32] provide context for the prescribed per-step Gaussian channels. |
+| 3 | Closure phase [10], Langevin probability currents [23] and multi-time correlation asymmetry [33] distinguish phase cancellation from tests of time reversal. |
+| 4 | The free-energy cost of phase diffusion [34] and the thermodynamic uncertainty bound on period fluctuations [35] concern timing precision. The peak-to-DC ratio also depends on the readout. |
+| 5 | Quantum input–output theory describes amplification near lasing threshold [36]. Mode coalescence can keep quantum Fisher information finite despite singular splitting sensitivity [37]. |
+
+### B. Findings within the corpus
+
+The comparison of available text and excerpts found no matching statements
+for these results under the same assumptions. Absence of a match in this
+corpus does **not** establish priority outside it.
+
+1. **Adaptation.** The sharp reducible reversible bound $(1-|\rho|)/2$
+   with zero final response and the driven breach at fixed symmetric prefactors.
+2. **Sensing.** Eventual decline exactly for $r>1$, the stability threshold
+   $\frac{k}{2}\log_2(1+(g^2-1)/k)$ and removal of both effects by a joint charge.
+3. **Reporters.** Identical two-channel path laws with reversal divergence
+   $D_0+rT$, the $7/25$ blind spot and the Gaussian $1-K^{-2}$ loop factor
+   with a linear-time unbiased distinct-block estimator.
+4. **Clocks.** The three- and four-state affinity ceilings, sharp one-way
+   five-cycle bound $12/5$, separated optimum $T_M$ and crossings at six
+   for arbitrary one-way rates and ten for uniform rates.
+5. **Exceptional points.** A single drift attaining both $(1+\rho)/g$ for
+   force SNR² and $(1+\rho)(1+s_0)/(2g)$ for path information with separate
+   optimal probes at matched margin and housekeeping rate.
 
 ## License
 
