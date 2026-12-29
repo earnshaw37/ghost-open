@@ -10,10 +10,10 @@ import numpy as np
 import pytest
 
 from ghost_open.clocks import (
-    _four_operators, bipolar_peak, cycle_generator, erlang_ratio,
-    experiment, ring_generator, ring_mode_peak, scalar_psd, simulate_telegraph,
+    _four_operators, _readout_operators, bipolar_peak, cycle_generator, erlang_ratio,
+    experiment, fast_slow_limit, ring_generator, ring_mode_peak, scalar_psd, simulate_telegraph,
     stationary, telegraph_jacobian, telegraph_targets, three_state_generator,
-    three_state_peak,
+    three_state_peak, uniform_ring_supremum,
 )
 
 
@@ -385,3 +385,87 @@ def test_cycle_limits_with_extreme_time_scale_separation():
     assert ratio == pytest.approx(2)
     assert erlang_ratio(1e200, 1e200) == pytest.approx(1.5)
     assert bipolar_peak(1, 1, chord=1e200) == (0, 1)
+
+
+def test_fast_slow_quotient_over_all_block_sizes():
+    # Every partition with p slow barriers is a composition into p parts m_j+1.
+    for m in range(2, 12):
+        center = np.eye(m) - 1/m
+        best = 0
+        for mask in range(1 << (m-1)):
+            starts = [0] + [i for i in range(1, m) if mask & (1 << (i-1))]
+            form = np.zeros((m, m))
+            for a, b in zip(starts, starts[1:] + [m]):
+                form[a+1:b, a+1:b] = np.eye(b-a-1) + 1
+            best = max(best, np.linalg.eigvalsh(center @ form @ center)[-1])
+        assert best == pytest.approx(fast_slow_limit(m))
+    for n in (1, 2.5):
+        with pytest.raises(ValueError):
+            fast_slow_limit(n)
+    with pytest.raises(ValueError):
+        uniform_ring_supremum(2)
+
+
+def test_uniform_crossover_and_hierarchy(report):
+    rows = report["hierarchy"]
+    assert [row["states"] for row in rows] == list(range(2, 15))
+    assert rows[0]["uniform"] is None
+    assert uniform_ring_supremum(4) == pytest.approx((1+sqrt(2))/2)
+    assert uniform_ring_supremum(5) == pytest.approx((1+sqrt(5))/2)
+    for row in rows[1:]:
+        m = row["states"]
+        q = ring_generator(m, np.inf)
+        u = np.cos(2*pi*np.arange(m)/m)
+        w = ring_mode_peak(m, np.inf)[1]
+        assert row["uniform"] == pytest.approx(scalar_psd(q, u, w)/scalar_psd(q, u, 0))
+        assert (row["uniform"] > row["fast_slow"]) == (m >= 10)
+        assert max(row["uniform"], row["fast_slow"]) <= row["sector_bound"] + 1e-13
+    assert uniform_ring_supremum(10**7)/10**14 == pytest.approx(1/(2*pi*pi), rel=1e-12)
+
+
+def test_twenty_rate_search_and_independent_maximization(report):
+    search = report["five_state_search"]
+    assert len(search["best_per_start"]) == search["starts"] >= 2
+    assert search["ratio"] == max(search["best_per_start"])
+    assert 2.399 < search["ratio"] < fast_slow_limit(5)
+    assert search["ratio"] == pytest.approx(search["resolvent_ratio"], abs=2e-7)
+    assert np.count_nonzero(np.array(search["generator"]) > 0) == 20
+    rng = np.random.default_rng(551)
+    forms, maps, chains = _readout_operators(rng.uniform(-2, 2, (16, 20)), 5)
+    for form, transform, q in zip(forms, maps, chains):
+        values, vectors = np.linalg.eigh(form)
+        for value, v in zip(values, vectors.T):
+            u = -q[:, :-1] @ transform @ v
+            assert scalar_psd(q, u, 1)/scalar_psd(q, u, 0) == pytest.approx(value, abs=1e-9)
+
+
+def test_six_state_breach_with_and_without_complex_poles(report):
+    case = report["six_state_breach"]
+    a, b, c, _, _, d = case["exits"]
+    w, u = case["frequency"], np.array(case["readout"])
+    for shortcut, key, exact in (
+        (case["shortcut_5_to_1"], "ratio", Fraction(534724499, 178198660)),
+        (0, "one_way_ratio", Fraction(3163954811924, 1054094808425)),
+    ):
+        q = cycle_generator(case["exits"])
+        q[4, 5] -= shortcut
+        q[4, 0] = shortcut
+        weights = np.array([1/a, 1/b, 1/c, 1/b, 1/a, (1-shortcut/a)/d])
+        np.testing.assert_allclose(stationary(q), weights/weights.sum())
+        np.testing.assert_allclose(-q @ [0, -1, -2, -2, -1, 0], u)
+        assert np.count_nonzero(np.iscomplex(np.linalg.eigvals(q))) == (4 if shortcut else 0)
+        assert exact > fast_slow_limit(6)
+        assert case[key] == pytest.approx(float(exact), abs=1e-12)
+        # Directly solve without the stationary lift at positive frequency.
+        h = np.linalg.solve(1j*w*np.eye(6)-q, u)
+        assert (weights*u) @ h.real / 2 == pytest.approx(float(exact), abs=1e-12)
+        if shortcut:
+            f = u // np.array(case["exits"])
+            v = u
+            moments = []
+            for _ in range(9):
+                moments.append(f @ v % 19)
+                v = q.astype(int) @ v % 19
+            assert moments == [5, 16, 14, 10, 11, 12, 17, 5, 5]
+            hankel = np.lib.stride_tricks.sliding_window_view(moments, 5)
+            assert round(np.linalg.det(hankel)) % 19 == 1

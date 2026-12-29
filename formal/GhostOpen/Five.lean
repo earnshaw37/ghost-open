@@ -1,4 +1,4 @@
-/- A five-state violation at b = 100, ω = 10 in §4E. -/
+/- Separated blocks and finite-rate examples in §§4E–4F. -/
 namespace GhostOpen.Five
 
 /-- Characteristic polynomial of the one-way cycle after clearing denominators. -/
@@ -48,4 +48,44 @@ def R : Rat := (2 * realSum : Int) / (den * normSq : Int)
 theorem violation : R = 3544856638702 / 1489190528035 ∧ 119/50 < R := by
   decide +kernel
 
+/-- Block sums x (two fast states) and y (one fast state). -/
+theorem blockGap (x y : Rat) :
+    12*(2*x^2 + 2*x*y + 3*y^2) - 5*(3*x^2 + 4*y^2) = (3*x + 4*y)^2 ∧
+    5*(3*x^2 + 4*y^2) ≤ 12*(2*x^2 + 2*x*y + 3*y^2) := by
+  have h : 0 ≤ (3*x + 4*y)^2 := Lean.Grind.OrderedRing.sq_nonneg
+  grind
+
 end GhostOpen.Five
+
+namespace GhostOpen.Six
+
+def rates : List Int := [14280, 4998, 119, 4998, 14280, 2]
+def g : List Int := [14280, 4998, 0, -4998, -14280, 0]
+def f : List Int := [1, 1, 0, -1, -1, 0]
+def z : List Int := [0, -1, -2, -2, -1, 0]
+
+/-- Action of −Q. The shortcut diverts q units of rate from 5→6 to 5→1. -/
+def decay (q : Int) (v : List Int) (i : Nat) :=
+  rates[i]! * (v[i]! - v[(i+1)%6]!) + if i = 4 then q*(v[5]! - v[0]!) else 0
+
+def dot (v : List Int) := ((List.range 6).map fun i => f[i]! * v[i]!).sum
+
+abbrev check (q den : Int) (re im : List Int) (ratio : Rat) :=
+  0 < den ∧ f.sum = 0 ∧ dot z = 2 ∧
+  ((List.range 6).map fun i => rates[i]! * f[i]!) = g ∧
+  ((List.range 6).map (decay q z)) = g ∧
+  ((List.range 6).map fun i => decay q re i - 714*im[i]!) = g.map (den * ·) ∧
+  ((List.range 6).map fun i => decay q im i + 714*re[i]!) = [0,0,0,0,0,0] ∧
+  (dot re : Rat) / (den * dot z : Int) = ratio ∧ 3 < ratio
+
+theorem shortcut : check 6 267297990
+    [542348580,274019662,-97755,-521387685,-266417570,62010]
+    [20618560,47735989,86881655,86295125,11811170,-1519010]
+    (534724499/178198660) := by decide +kernel
+
+theorem oneWay : check 0 6324568850550
+    [12832726056720,6483721642993,-2325431325,-12341886523575,-6309123519800,1469616690]
+    [488711263540,1130347566376,2056593515375,2042640927425,279514281200,-35941894790]
+    (3163954811924/1054094808425) := by decide +kernel
+
+end GhostOpen.Six

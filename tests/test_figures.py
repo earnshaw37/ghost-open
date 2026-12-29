@@ -18,6 +18,7 @@ NAMES = [
     "fig1_adaptation_and_budgets.svg",
     "fig2_reporter_gauge_and_clocks.svg",
     "fig3_exceptional_point_tradeoffs.svg",
+    "fig4_inference_and_clock_crossover.svg",
 ]
 
 
@@ -107,3 +108,18 @@ def test_matched_drift_cloud_and_ep():
     sigma, snr, rate = figures["sample_drifts"](data["g"], 4)
     bounds = np.array([ep.optimal_bounds(data["g"], s) for s in sigma])
     assert np.all(np.column_stack((snr, rate)) <= bounds + 1e-10)
+
+
+def test_inference_and_clock_crossover():
+    pair, calibration, hierarchy = figures["inference_and_clock_crossover"]().axes
+    data = report("03_reporters")["inference"]
+    for ax, keys in ((pair, ("reversible_pair", "ring_loop")),
+                     (calibration, ("reversible_loop", "complete_loop"))):
+        for line, key in zip(ax.lines[1:], keys):
+            assert_allclose(line.get_xdata(), data["blocks"])
+            assert_allclose(line.get_ydata(), 100*np.array(data[key]))
+    rows = report("04_clocks")["hierarchy"]
+    assert [row["states"] for row in rows] == list(range(2, 15))
+    assert_allclose(hierarchy.lines[0].get_ydata(), 1/np.sin(np.pi/np.arange(2, 15))**2)
+    assert_allclose(hierarchy.lines[-2].get_ydata(), [534724499/178198660])
+    assert_allclose(hierarchy.lines[-1].get_xdata(), [10])

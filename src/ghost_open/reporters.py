@@ -7,6 +7,7 @@ OU matrices are drift A, noise covariance per unit time Q and stationary K.
 
 import numpy as np
 from scipy.linalg import expm, solve_continuous_lyapunov
+from scipy.special import stdtrit
 
 from ._validation import covariance_matrix, generator_matrix, real_array, stable_drift
 
@@ -97,6 +98,125 @@ def triad(s, indices=(0, 1, 2)):
     return s[i, j] * s[j, k] * s[k, i]
 
 
+def loop_jackknife(edges):
+    """U, all delete-one estimates and SE for (..., K, 3) edges 12, 23, 31.
+
+    Each leading index (e.g. a frequency) is processed separately. Blocks
+    must be independent for the statistical interpretation in §3D.
+    """
+    edges = np.asarray(edges, dtype=complex)
+    if edges.ndim < 2 or edges.shape[-1] != 3 or edges.shape[-2] < 4:
+        raise ValueError("need K >= 4 blocks with three cyclic edges each")
+    if not np.isfinite(edges).all():
+        raise ValueError("spectral estimates must be finite")
+    k = edges.shape[-2]
+    a, b, c = np.moveaxis(edges, -1, 0)
+    terms = (a, b, c, a*b, a*c, b*c, a*b*c)
+    sums = [x.sum(axis=-1, keepdims=True) for x in terms]
+
+    def estimate(n, sa, sb, sc, ab, ac, bc, abc):
+        numerator = sa*sb*sc - ab*sc - ac*sb - bc*sa + 2*abc
+        return numerator.imag / (n*(n-1)*(n-2))
+
+    full = estimate(k, *sums)
+    omitted = estimate(k-1, *(s-x for s, x in zip(sums, terms)))
+    se = np.sqrt((k-1)/k * np.sum((omitted-full)**2, axis=-1))
+    return full[..., 0], omitted, se
+
+
+def loop_test(edges, alpha=0.05):
+    """Two-sided approximate jackknife t test. Zero SE gives no rejection."""
+    if not 0 < alpha < 1:
+        raise ValueError("require 0 < alpha < 1")
+    value, omitted, se = loop_jackknife(edges)
+    cutoff = -stdtrit(omitted.shape[-1]-1, alpha/2)
+    return (se > 0) & (abs(value) > cutoff*se)
+
+
+def _ring_fourier(rng, count, duration, forward, backward):
+    """Exact first Fourier bin of independent stationary jump trajectories."""
+    omega = 2*np.pi/duration
+    rate = forward + backward
+    z = np.zeros((count, 3), dtype=complex)
+    state = rng.integers(3, size=count)
+    rows = np.arange(count)
+    time = np.zeros(count)
+    phase = np.ones(count, dtype=complex)
+    while rows.size:
+        time += rng.exponential(1/rate, size=rows.size)
+        active = time < duration
+        # Integrate the indicator on each sojourn. The endpoint phase is 1.
+        end = np.ones_like(phase)
+        end[active] = np.exp(-1j*omega*time[active])
+        z[rows, state] += phase - end
+        rows, state, time = rows[active], state[active], time[active]
+        phase = end[active]
+        state = (state + np.where(rng.random(rows.size) < forward/rate, 1, -1)) % 3
+    return z / (1j*omega*np.sqrt(duration))
+
+
+def _white(rng, shape):
+    return (rng.standard_normal(shape) + 1j*rng.standard_normal(shape))/np.sqrt(2)
+
+
+def _gaussian_edges(rng, spectrum, windows, shape):
+    """Exact Gram law of a mean over independent proper Gaussian windows."""
+    # Complex Bartlett decomposition after orthogonalizing the three rows.
+    lower = np.zeros((*shape, 3, 3), complex)
+    j = np.arange(3)
+    lower[..., j, j] = np.sqrt(rng.gamma(windows-j, size=(*shape, 3)))
+    lower[..., [1, 2, 2], [0, 0, 1]] = _white(rng, (*shape, 3))
+    v = np.linalg.cholesky(spectrum) @ lower
+    gram = v @ v.conj().swapaxes(-1, -2)
+    return gram[..., [0, 1, 2], [1, 2, 0]] / windows
+
+
+def inference_experiment(seed=314160, trials=2048):
+    """Single-bin experiments with independent blocks and known filter gains."""
+    counts = [16, 32, 64, 128, 256]
+    duration, windows, alpha = 4, 48, 0.05
+    omega = 2*np.pi/duration
+    tau = [0.5, 0.61, 2]
+    gain = 1/(1 + 1j*omega*np.array(tau))
+    noise, rho = 0.002, 0.4
+    forward, backward = 0.8, 0.3
+    rng = np.random.default_rng(seed)
+    shape = (trials, counts[-1])
+
+    def gaussian(rates, diffusion):
+        bath = ou_spectrum(-np.diag(rates), diffusion, omega)
+        spectrum = observed(bath, gain, np.full(3, noise))
+        return _gaussian_edges(rng, spectrum, windows, shape)
+
+    def rejection(edges):
+        return [float(loop_test(edges[:, :k], alpha).mean()) for k in counts]
+
+    reversible = gaussian([1, 1, 1], 2*((1-rho)*np.eye(3) + rho))
+    naive = []
+    for k in counts:
+        area = reversible[:, :k, 0].imag
+        se = area.std(axis=1, ddof=1)/np.sqrt(k)
+        naive.append(float((abs(area.mean(axis=1)) > -stdtrit(k-1, alpha/2)*se).mean()))
+    null = rejection(reversible)
+    blind = rejection(gaussian([1, 2, 4], 2*np.eye(3) + 1))
+
+    ring = _ring_fourier(rng, trials*counts[-1], duration, forward, backward)
+    z = ring*gain + np.sqrt(noise)*_white(rng, ring.shape)
+    edges = z * np.roll(z.conj(), -1, axis=-1)
+    single = np.prod(edges, axis=-1)
+    rank_one = np.prod(abs(z)**2, axis=-1)
+    return {
+        "seed": seed, "trials": trials, "blocks": counts, "duration": duration,
+        "omega": omega, "alpha": alpha, "tau": tau, "noise_power": noise,
+        "rho": rho, "forward": forward, "backward": backward,
+        "gaussian_windows_per_block": windows, "ring_windows_per_block": 1,
+        "reversible_pair": naive, "reversible_loop": null, "complete_loop": blind,
+        "ring_loop": rejection(edges.reshape(*shape, 3)),
+        "single_window_max_abs_imag": float(abs(single.imag).max()),
+        "single_window_max_identity_error": float(abs(single-rank_one).max()),
+    }
+
+
 def _precision_gap(cov, backward_cov):
     # The permutations and sign flips used here preserve the determinant.
     eye = np.eye(len(cov))
@@ -168,6 +288,7 @@ def trajectories(seed=314159, paths=8192, steps=32, dt=0.125):
 def experiment():
     """Fixed-seed stochastic witness and deterministic three-channel controls."""
     results = trajectories()
+    results["inference"] = inference_experiment()
     cycle = ring_spectrum(3, 1, 3)
     h = 1 / (1 + 3j * np.array([0.25, 0.5, 1.0]))
     results["ring_imag"] = float(triad(cycle).imag)

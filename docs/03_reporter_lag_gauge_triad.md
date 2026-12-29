@@ -360,9 +360,154 @@ reversibility. Each original line separately had a real product.
 Theorem 3B applies before such mixing, or directly to a discrete stationary
 bath followed by discrete LTI channels. In an experiment one must account
 for aliasing, cross-channel contamination and any correlated measurement
-noise before interpreting the loop. A finite-record estimate can also
-have a nonzero imaginary part under the null. The population identity
-alone supplies no significance threshold.
+noise before interpreting the loop.
+
+## [Falsified Hypothesis / Counterexample] 3D. A single periodogram detects a driven loop
+
+At one fixed frequency let $Z_i$ be the DFT on one window, possibly
+tapered, with common normalization $L>0$. The rank-one matrix
+$\hat S_{ij}=Z_i Z_j^*/L$ gives identically
+$$
+ \hat S_{12}\hat S_{23}\hat S_{31}
+ =|Z_1|^2|Z_2|^2|Z_3|^2/L^3\ge0.
+$$
+A test requiring a nonzero imaginary part has zero power at $K=1$,
+regardless of drive. Floating-point roundoff is not a signal.
+
+**Averaging before multiplying.** Absorb $1/\sqrt L$ into each Fourier
+vector and denote its covariance by $S$. For $K$ independent, identically
+distributed, centered proper complex Gaussian vectors write
+$(A,B,C)=(\hat S_{12},\hat S_{23},\hat S_{31})$. In the expansion of
+$\bar A\bar B\bar C$, the $K$ all-equal index triples give real numbers.
+Each of the $K(K-1)(K-2)$ ordered distinct triples has expectation
+$\mathcal C=S_{12}S_{23}S_{31}$. For two equal indices Wick pairing gives
+$$
+ E[A B]E[C]=(S_{12}S_{23}+S_{13}S_{22})S_{31}
+ =\mathcal C+S_{22}|S_{13}|^2 .
+$$
+Cycling labels gives the same imaginary contribution for each of the
+$3K(K-1)$ such triples. Division by $K^3$ yields
+$$
+ E[\operatorname{Im}(\bar A\bar B\bar C)]
+ =(1-K^{-2})\operatorname{Im}\mathcal C .
+$$
+For proper non-Gaussian vectors, the displayed pairing can acquire
+$\operatorname{cum}(Z_1,Z_2^*,Z_2,Z_3^*)S_{31}$ and its cyclic counterparts.
+Improper vectors also allow pseudo-covariance pairings. For example, choose
+$(1,1,1)$ or $(1,i,2)$ equiprobably and multiply by an independent uniform
+phase. This is centered and proper. Its edge triples are $(1,1,1)$ and
+$(-i,2i,2)$. The target is $3/8$, while the three two-equal expectations
+have imaginary parts $0,3/4,0$. Thus the plug-in mean is $(1-1/K)3/8$.
+There is no general Gaussian correction for finite jump trajectories.
+
+### [Exact Theorem / Analytical Proof] Unbiased distinct-block estimation in linear time
+
+Take i.i.d. integrable edge triples, one per block. A block may average
+several windows at the **same** frequency. Set $a=EA$, $b=EB$, $c=EC$.
+For $K\ge3$ the order-three U-statistic
+$$
+ U_K=\frac{\operatorname{Im}\sum_{i,j,k\ {\rm pairwise\ distinct}} A_i B_j C_k}
+ {K(K-1)(K-2)}
+$$
+has mean $\theta=\operatorname{Im}(abc)$ by independence across blocks,
+even with dependence within each triple. Writing $s_X=\sum_i X_i$,
+the complex sum is
+$$
+ s_A s_B s_C-s_{AB}s_C-s_{AC}s_B-s_{BC}s_A+2s_{ABC}.
+$$
+Subtract the three pair coincidences. Every double intersection and the
+triple intersection are the same diagonal, giving the net $+2$.
+[Lean](../formal/GhostOpen/Phase.lean) verifies both finite identities over
+rational complex coordinates. For $K\ge4$ subtract block $m$'s seven
+contributions and use denominator $(K-1)(K-2)(K-3)$ to get $U_{K,-m}$.
+All deletions together cost $O(K)$ time per bin. Every triple survives
+$K-3$ deletions, so their average is $U_K$.
+
+For a prespecified band use the same real weighted sum of the per-bin
+estimates in the full sample and in each deletion. This retains covariance
+across bins. Multiplying three band averages changes the estimand. In
+particular, finite-window means can be convolutions of population spectra
+with a leakage kernel. Distinct indices remove product bias only. They
+cannot undo that convolution, aliasing or dependence between adjacent
+blocks of one path. Disjoint windows alone do not establish independence.
+
+### Studentization and its limits
+
+Use the two-sided rule at nominal $\alpha=0.05$
+$$
+ \hat\sigma_{\rm JK}^2=\frac{K-1}{K}\sum_m(U_{K,-m}-U_K)^2,\qquad
+ |U_K|>t_{K-1,\,1-\alpha/2}\hat\sigma_{\rm JK}.
+$$
+The implementation makes no rejection at zero estimated error. The
+threshold is approximate. To see its asymptotic justification, suppose
+the seven complex summands have finite second moments and
+$$
+ \psi=\operatorname{Im}\{(A-a)bc+a(B-b)c+ab(C-c)\},\qquad
+ 0<\operatorname{Var}\psi<\infty .
+$$
+Write $U_K$ as a polynomial in their empirical means with coefficients
+depending on $K$. On bounded sets it and its first derivatives differ
+from the leading product and its derivatives by $O(K^{-1})$.
+Taylor expansion gives $U_K-\theta=\bar\psi+O_p(K^{-1})$.
+For deletion $m$, the mean vector changes by
+$(\bar X-X_m)/(K-1)$ for the seven-vector $X$. The coefficient change
+from $K$ to $K-1$ is $O(K^{-2})$. Since
+$\max_m\|X_m\|/K=o_p(1)$ and the mean squared norm is bounded in
+probability, the same expansion gives
+$(K-1)(U_K-U_{K,-m})=\psi_m-\bar\psi+o_p(1)$ in empirical RMS.
+Hence $K\hat\sigma_{\rm JK}^2\to\operatorname{Var}\psi$ in probability.
+The central limit theorem gives asymptotic normality under $\theta=0$.
+Small samples, vanishing first projection (for example two missing
+edges), or data-selected frequencies require separate calibration.
+
+### [Numerical / Stochastic Observation] Calibration, power and a blind spot
+
+[Report](../results/03_reporters.json) and [figure](../figures/fig4_inference_and_clock_crossover.svg).
+Seed 314160 gives 2,048 independent trials per model, reusing prefixes
+within each trial. At $\omega=\pi/2$ apply the causal gains
+$H_i=(1+i\omega\tau_i)^{-1}$ with $\tau=(0.5,0.61,2)$ and independent
+proper Gaussian detector noise of power $0.002$ per channel.
+
+* Gaussian controls use the exact single-frequency experiment
+  $Z\sim\mathcal{CN}(0,S^z(\omega))$. One realization uses the normalized
+  first Fourier coefficient of white driving noise on each block. For
+  $dX=-PX\,dt+B\,dW$, integrate by parts to get
+  $(P+i\omega I)\hat X=B\widehat{dW}-(X(4)-X(0))/\sqrt4$.
+  The ideal experiment applies the OU and reporter gains to the noise
+  coefficient, excluding endpoint terms. The reversible OU bath has unit
+  decay and variance and pair correlations $0.4$. The driven complete
+  graph is the $e=1$ example above with rate $7/25$. Each block averages
+  48 independent Fourier vectors. To sample this mean directly, whiten
+  the three rows of 48 samples and orthogonalize them in order. Circular
+  Gaussian invariance gives independent standard complex projections below
+  the diagonal and independent squared residual lengths of laws
+  $\operatorname{Gamma}(48-j,1)$ for $j=0,1,2$. Multiply this triangular
+  factor by the spectral Cholesky factor and divide its Gram matrix by 48.
+  The pair test uses a two-sided ordinary one-sample $t$ statistic on
+  $\operatorname{Im} A$ (circulation in this bin up to a positive factor).
+  Its nonzero filtered mean makes rejection tend to one. These are false
+  positives for **bath driving**.
+* Each ring block is one independent stationary path of length 4 with
+  $(f,g)=(0.8,0.3)$. Integrate $e^{-i\omega t}$ exactly on each exponential
+  sojourn for the occupied state and divide by $\sqrt4$. The constant
+  centering term integrates to zero. Applying the gains to these coefficients
+  corresponds to filtering the windowed input and including the full
+  filter tail. The target uses the windowed indicator covariance with
+  lag weight $(1-|u|/4)_+$. Across all 524,288 windows the largest absolute
+  raw imaginary loop was $4.34\times10^{-19}$ in floating point.
+
+| Blocks $K$ | Reversible pair | Reversible loop | Driven ring loop | Driven complete loop |
+|---:|---:|---:|---:|---:|
+| 16 | 35.89% | 4.59% | 3.17% | 4.10% |
+| 32 | 63.77% | 4.49% | 28.96% | 4.93% |
+| 64 | 91.65% | 4.44% | 70.85% | 4.83% |
+| 128 | 99.76% | 4.83% | 96.24% | 4.79% |
+| 256 | 100% | 4.64% | 99.95% | 5.03% |
+
+At 5% the binomial Monte Carlo standard error is 0.48 percentage points.
+The complete graph satisfies the loop null despite its dissipation.
+The designs have different window budgets. They do not calibrate arbitrary
+truncations of already filtered time traces.
 
 ## [Numerical / Stochastic Observation] Reproducible checks
 

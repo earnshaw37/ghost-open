@@ -91,6 +91,69 @@
     "counterexample_frequency": 2.0655786854,
     "counterexample_ratio": 1.00133159811,
     "counterexample_resolvent_ratio": 1.00133159811,
+    "five_state_search": {
+      "best_per_start": [
+        2.39970967007,
+        2.39971363305,
+        2.39964538239,
+        2.39964686286
+      ],
+      "frequency": 1.0,
+      "generator": [
+        [
+          -0.00421725816939,
+          1.04121447012e-07,
+          1.09542419362e-07,
+          1.10614458603e-07,
+          0.00421693389106
+        ],
+        [
+          0.354435899757,
+          -5060280.55622,
+          5060280.20179,
+          1.80892878468e-06,
+          4.36524730867e-07
+        ],
+        [
+          1.2399991087e-07,
+          1.07530925553e-07,
+          -0.00459830361604,
+          0.00459795387895,
+          1.18206255076e-07
+        ],
+        [
+          1199470.0797,
+          1.07844236965e-05,
+          0.0024472176148,
+          -1199470.08216,
+          1.40880198018e-07
+        ],
+        [
+          4.55308764756e-05,
+          159.399403245,
+          2.34187656022e-05,
+          3.3934756173e-06,
+          -159.399475588
+        ]
+      ],
+      "log10_rate_bounds": [
+        -7,
+        7
+      ],
+      "max_generations": 140,
+      "population": 60,
+      "ratio": 2.39971363305,
+      "readout": [
+        -2.08299085843e-10,
+        1.0,
+        -2.27208828669e-10,
+        -0.355556459792,
+        3.15001724893e-05
+      ],
+      "resolvent_ratio": 2.39971368906,
+      "seed": 555,
+      "starts": 4
+    },
     "four_state_comparison": {
       "erlang_fast_limit": 1.5,
       "erlang_max": 1.50213150983,
@@ -151,6 +214,108 @@
       "starts": 4
     },
     "four_state_threshold": 5.2678315877,
+    "hierarchy": [
+      {
+        "fast_slow": 1.0,
+        "sector_bound": 1.0,
+        "states": 2,
+        "uniform": null
+      },
+      {
+        "fast_slow": 1.33333333333,
+        "sector_bound": 1.33333333333,
+        "states": 3,
+        "uniform": 1.0
+      },
+      {
+        "fast_slow": 2.0,
+        "sector_bound": 2.0,
+        "states": 4,
+        "uniform": 1.20710678119
+      },
+      {
+        "fast_slow": 2.4,
+        "sector_bound": 2.894427191,
+        "states": 5,
+        "uniform": 1.61803398875
+      },
+      {
+        "fast_slow": 3.0,
+        "sector_bound": 4.0,
+        "states": 6,
+        "uniform": 2.15470053838
+      },
+      {
+        "fast_slow": 3.42857142857,
+        "sector_bound": 5.31194111042,
+        "states": 7,
+        "uniform": 2.8019377358
+      },
+      {
+        "fast_slow": 4.0,
+        "sector_bound": 6.82842712475,
+        "states": 8,
+        "uniform": 3.55486584621
+      },
+      {
+        "fast_slow": 4.44444444444,
+        "sector_bound": 8.54863217041,
+        "states": 9,
+        "uniform": 4.41147412781
+      },
+      {
+        "fast_slow": 5.0,
+        "sector_bound": 10.472135955,
+        "states": 10,
+        "uniform": 5.37079782969
+      },
+      {
+        "fast_slow": 5.45454545455,
+        "sector_bound": 12.5987055691,
+        "states": 11,
+        "uniform": 6.4323230389
+      },
+      {
+        "fast_slow": 6.0,
+        "sector_bound": 14.9282032303,
+        "states": 12,
+        "uniform": 7.59575411273
+      },
+      {
+        "fast_slow": 6.46153846154,
+        "sector_bound": 17.4605430919,
+        "states": 13,
+        "uniform": 8.86091059144
+      },
+      {
+        "fast_slow": 7.0,
+        "sector_bound": 20.1956693581,
+        "states": 14,
+        "uniform": 10.2276769959
+      }
+    ],
+    "six_state_breach": {
+      "exits": [
+        14280,
+        4998,
+        119,
+        4998,
+        14280,
+        2
+      ],
+      "frequency": 714,
+      "one_way_ratio": 3.00158466453,
+      "ratio": 3.00072121193,
+      "readout": [
+        14280,
+        4998,
+        0,
+        -4998,
+        -14280,
+        0
+      ],
+      "shortcut_5_to_1": 6
+    },
     "spectral_examples": {
       "bipolar": {
         "exits": [

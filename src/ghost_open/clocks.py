@@ -117,6 +117,51 @@ def cycle_generator(exits, affinity=np.inf):
     return rates[:, None] * ring_generator(len(rates), affinity)
 
 
+def fast_slow_limit(states):
+    """Optimal separated-block quotient, not a bound on finite rates."""
+    if not isinstance(states, (int, np.integer)) or states < 2:
+        raise ValueError("need at least two states")
+    m = int(states)
+    return 2*(m*m // 4)/m
+
+
+def uniform_ring_supremum(states):
+    """One-way ring, optimized over frequency and real scalar readouts."""
+    if not isinstance(states, (int, np.integer)) or states < 3:
+        raise ValueError("need at least three ring states")
+    if states == 3:
+        return 1.0
+    angle = pi/states
+    return 1/(8*cos(angle)*sin(angle/2)**2)
+
+
+def _clock_hierarchy():
+    return [
+        {"states": m, "sector_bound": 1/sin(pi/m)**2, "fast_slow": fast_slow_limit(m),
+         "uniform": uniform_ring_supremum(m) if m >= 3 else None}
+        for m in range(2, 15)
+    ]
+
+
+def six_state_breach():
+    """Compare the same centered signed readout with and without a shortcut."""
+    exits = [14280, 4998, 119, 4998, 14280, 2]
+    readout = [14280, 4998, 0, -4998, -14280, 0]
+    frequency, shortcut = 714, 6
+    q = cycle_generator(exits)
+
+    def ratio():
+        return scalar_psd(q, readout, frequency)/scalar_psd(q, readout, 0)
+
+    one_way = ratio()
+    q[4, 5] -= shortcut
+    q[4, 0] = shortcut
+    return {
+        "exits": exits, "readout": readout, "frequency": frequency,
+        "shortcut_5_to_1": shortcut, "ratio": ratio(), "one_way_ratio": one_way,
+    }
+
+
 def bipolar_peak(fast, slow=1.0, affinity=np.inf, chord=0.0):
     """Global peak for (+1,0,-1,0) with alternating exits and optional chords.
 
@@ -273,60 +318,73 @@ def three_state_search(seed=404, count=2048):
     }
 
 
-def _four_operators(log_rates):
-    """Energy matrices for batches of four-state generators at unit frequency."""
+def _readout_operators(log_rates, states):
+    """Energy matrices for batches of generators at unit frequency."""
     rates = 10.0 ** np.atleast_2d(log_rates)
-    q = np.zeros((len(rates), 4, 4))
-    q[:, ~np.eye(4, dtype=bool)] = rates
-    q[:, np.arange(4), np.arange(4)] = -q.sum(axis=2)
+    n = states - 1
+    q = np.zeros((len(rates), states, states))
+    q[:, ~np.eye(states, dtype=bool)] = rates
+    q[:, np.arange(states), np.arange(states)] = -q.sum(axis=2)
     system = q.transpose(0, 2, 1).copy()
     system[:, -1] = 1
-    prob = np.linalg.solve(system, np.eye(4)[None, :, -1:])[..., 0]
+    prob = np.linalg.solve(system, np.eye(states)[None, :, -1:])[..., 0]
 
-    # Ground the DC potential at state 3. S(0)/2 = hᵀ D h for u = -Q h.
+    # Ground the DC potential at the last state. S(0)/2 = hᵀ D h for u = -Q h.
     flow = -prob[:, :, None] * q
-    d = (flow + flow.transpose(0, 2, 1))[:, :3, :3] / 2
+    d = (flow + flow.transpose(0, 2, 1))[:, :n, :n] / 2
     # In the quotient by constants, the frequency-one potential is T h.
-    l = q[:, -1:, :3] - q[:, :3, :3]
-    t = np.linalg.solve(l + 1j * np.eye(3), l)
+    l = q[:, -1:, :n] - q[:, :n, :n]
+    t = np.linalg.solve(l + 1j * np.eye(n), l)
     root = np.linalg.cholesky(d)
-    v = np.linalg.solve(root, np.eye(3)[None]).transpose(0, 2, 1)
+    v = np.linalg.solve(root, np.eye(n)[None]).transpose(0, 2, 1)
     a = root.transpose(0, 2, 1) @ t @ v
     return (a.conj().transpose(0, 2, 1) @ a).real, v, q
 
 
-def four_state_search(seed=444, starts=4):
-    """Independent differential evolutions over all 12 rates, maximizing out u.
+def _four_operators(log_rates):
+    return _readout_operators(log_rates, 4)
 
-    Fix omega=1 by scaling all rates. No sparsity or real-pole constraint.
-    """
-    generations, log_limit, popsize = 150, 5, 6
+
+def _rate_search(states, seed, starts, generations, log_limit, popsize):
+    """Fix omega=1 and maximize over readouts for each unrestricted rate vector."""
+    n = states - 1
+    dimensions = states * n
 
     def cost(population):
-        a, _, _ = _four_operators(population.T)
+        a, _, _ = _readout_operators(population.T, states)
         return -np.linalg.eigvalsh(a)[:, -1]
 
     winners = []
     for i in range(starts):
         fit = differential_evolution(
-            cost, [(-log_limit, log_limit)] * 12, seed=seed + i,
+            cost, [(-log_limit, log_limit)] * dimensions, seed=seed + i,
             popsize=popsize, maxiter=generations,
             tol=1e-8, polish=False, updating="deferred", vectorized=True,
         )
         winners.append(fit)
     best = min(winners, key=lambda fit: fit.fun)
-    a, v, q = _four_operators(best.x)
+    a, v, q = _readout_operators(best.x, states)
     h = v[0] @ np.linalg.eigh(a[0])[1][:, -1]
-    u = -q[0, :, :3] @ h
+    u = -q[0, :, :n] @ h
     u /= u[np.abs(u).argmax()]
     return {
-        "seed": seed, "starts": starts, "population": popsize * 12,
+        "seed": seed, "starts": starts, "population": popsize * dimensions,
         "max_generations": generations, "log10_rate_bounds": [-log_limit, log_limit],
         "best_per_start": [float(-fit.fun) for fit in winners],
         "generator": q[0].tolist(), "readout": u.tolist(), "frequency": 1.0,
         "ratio": float(-best.fun),
         "resolvent_ratio": scalar_psd(q[0], u, 1) / scalar_psd(q[0], u, 0),
     }
+
+
+def four_state_search(seed=444, starts=4):
+    """Independent differential evolutions over all 12 positive rates."""
+    return _rate_search(4, seed, starts, 150, 5, 6)
+
+
+def five_state_search(seed=555, starts=4):
+    """Independent differential evolutions over all 20 positive rates."""
+    return _rate_search(5, seed, starts, 140, 7, 3)
 
 
 def _spectral_examples():
@@ -410,6 +468,9 @@ def experiment():
         "counterexample_resolvent_ratio": scalar_psd(q, u, frequency) / scalar_psd(q, u, 0),
         "three_state_search": three_state_search(),
         "four_state_search": four_state_search(),
+        "five_state_search": five_state_search(),
+        "six_state_breach": six_state_breach(),
+        "hierarchy": _clock_hierarchy(),
         "spectral_examples": _spectral_examples(),
         "bipolar_approach": _bipolar_limits(),
         "four_state_comparison": {
