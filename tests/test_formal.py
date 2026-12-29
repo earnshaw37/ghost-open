@@ -15,7 +15,12 @@ FORMAL = Path(__file__).resolve().parents[1] / "formal"
 def test_no_proof_holes_or_axiom_declarations():
     sources = [p for p in FORMAL.rglob("*.lean") if ".lake" not in p.parts]
     assert FORMAL / "GhostOpen.lean" in sources
-    forbidden = re.compile(r"\b(sorry|admit|axioms?)\b")
+    imports = (FORMAL / "GhostOpen.lean").read_text(encoding="utf-8").splitlines()
+    for module in ("Adaptation", "Sensing", "Phase", "Clocks", "Four", "Five", "Ep"):
+        assert FORMAL / "GhostOpen" / f"{module}.lean" in sources
+    for module in (FORMAL / "GhostOpen").glob("*.lean"):
+        assert f"import GhostOpen.{module.stem}" in imports
+    forbidden = re.compile(r"\b(sorry|admit|axioms?|native_decide)\b")
     for path in sources:
         assert not forbidden.search(path.read_text(encoding="utf-8")), path.name
 

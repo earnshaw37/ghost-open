@@ -413,8 +413,10 @@ def inference_and_clock_crossover():
     ):
         ax.plot(states, [r[key] for r in rows], style, label=label, color=color, ms=5)
     ax.legend(loc="upper left")
-    breach = clocks_data["six_state_breach"]["ratio"]
-    callout(ax, 6, breach, f"6 states   {breach:.5f} > 3", (-12, 49), RED)
+    callout(ax, 5, clocks_data["five_cycle"]["supremum"],
+            "One-way 5-cycle   sup = 12/5", (-10, 34), GREEN)
+    breach = clocks_data["six_state_breach"]["one_way_ratio"]
+    callout(ax, 6, breach, f"One-way 6-cycle   {breach:.5f} > 3", (10, 68), RED)
     crossing = next(r for r in rows if r["uniform"] and r["uniform"] > r["fast_slow"])
     callout(ax, crossing["states"], crossing["uniform"],
             f"First crossing   {crossing['uniform']:.4f} > 5", (16, -28), BLUE)
@@ -424,10 +426,10 @@ def inference_and_clock_crossover():
 def svg_text(figure):
     """Keep vector objects and editable text. Omit RDF and generator metadata."""
     stream = StringIO()
-    figure.savefig(stream, format="svg", metadata={"Date": None, "Creator": None})
+    figure.savefig(stream, format="svg")
     svg = stream.getvalue()
     svg = svg[svg.index("<svg "):]
-    svg = re.sub(r"<metadata>.*?</metadata>", "", svg, flags=re.DOTALL)
+    svg = re.sub(r"<metadata\b[^>]*>.*?</metadata>", "", svg, flags=re.DOTALL)
     svg = svg.replace(' version="1.1"', "").replace('id="matplotlib.axis_', 'id="axis_')
     return "\n".join(line.rstrip() for line in svg.splitlines() if line.strip()) + "\n"
 

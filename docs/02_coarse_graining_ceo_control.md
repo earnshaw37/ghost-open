@@ -53,14 +53,21 @@ to infinity, so it has exactly one positive zero $z_r$. Consequently
 * $r>1$ is necessary and sufficient for eventual strict degradation.
 * The real optimum on $[1,\infty)$ is $\max(1,c/z_r)$. Compare its floor
   and ceiling for the integer optimum. Adjacent ties are possible.
-* Subtraction of the first two integer precisions gives the sign of
-  $(2^R-1)(2^R-r)$ for $j(2)-j(1)$, with $R=R_{\rm tot}$.
+* For $R=R_{\rm tot}$, write $q=2^R$ for the **two-cell** factor. Then
+  $$
+  j_{\rm dist}(2,q,r)-j_{\rm dist}(1,q^2,r)
+  =\frac{r(q-1)^2(q-r)}{(q+r)(q^2+r)}.
+  $$
+  Thus the threshold is $r=q$. If the base is the four-cell factor $a$,
+  the same comparison uses $q=a^2$ and has the sign of $a^2-r$.
   For $1<r<2^R$ the optimum is interior. For $r>2^R$ the first sensor
   is best, and at equality the first two tie. This follows from the
   strict single maximum above.
 
-At $r=5,R=4$, one, two and three cells give $j=5.885,8.143,8.070$
-respectively (rounded). The exact limits are
+At $r=5,R=4$, one, two and four cells give $1536/261$, $57/7$ and
+$23/3$. For three cells, $634^3<256\cdot100^3<635^3$, hence
+$6.34<2^{8/3}<6.35$. Since $(q-1)/(q+5)$ increases strictly,
+$j(3)<1+15(6.35-1)/(6.35+5)<57/7$. The exact limits are
 
 $$
  \lim_{k\to\infty} j_{\rm dist}=1+c\frac{r}{1+r},\qquad
@@ -148,6 +155,11 @@ per unit time tend to $a/\ln 2$ as $h\downarrow0$. Under the **joint**
 charge $c_k(j)$, taking $P/V\to\infty$ gives $B=Q$, removing the gap.
 The instability above comes from paying repeatedly for correlated reports
 even when the private noise becomes negligible relative to $P$.
+
+For $g=2,k=8,R=5/4$ the factor satisfies $q^{16}=32$. Comparing sixteenth
+powers gives $6/5<q<5/4$. Thus $1+8(q-1)<3<4<(6/5)^8<q^8$.
+[Lean](../formal/GhostOpen/Sensing.lean) verifies both examples and the
+strict marginal-channel inequalities.
 
 ## [Numerical / Stochastic Observation] Reproduction
 

@@ -337,7 +337,7 @@ $M$-state chains, nonconstant real state readouts and $\omega>0$. Then
 
 $$
  B_2=1,\qquad B_3=4/3,\qquad B_4=2,\qquad
- 12/5\le B_5<\csc^2(\pi/5).
+ 12/5\le B_5<2581/900<\csc^2(\pi/5).
 $$
 
 The lower bounds hold even with all eigenvalues real. We first prove
@@ -600,55 +600,186 @@ the coefficients $1/v_i$ tend to $(0,1,0,1,1)$. The limiting equations
 are triangular after cutting the cycle at a zero coefficient. Their unique
 solution is $(0,-6,0,8,4)$, so $R\to84/35=12/5$. The two adjacent
 fast states with positive readout contribute together between slow waits.
-This is a lower bound on $B_5$. Its exact value remains open here.
 
-### [Exact Theorem / Analytical Proof] Why the five-state sector estimate has slack
+### [Exact Theorem / Analytical Proof] Sharp bound on every one-way five-cycle
 
-In fact $B_5< C^2$ for $C=\csc(\pi/5)$. Suppose ratios approached $C^2$.
-Use the cycle decomposition of 4C. Some length-five weight must be present
-eventually, since shorter cycles alone give at most 2. Scale all rates and
-frequency together to make the total length-five weight one. Rescale each
-readout to give $E(x)=1$. From $1+E(y)=x^\top Lz\le C\sqrt{E(z)}$
-and $R=(1+E(y))/E(z)\to C^2$, we get $E(y)\to0$ and
-$E(z)\to C^{-2}$.
-
-Denote cycle weights by $p_c$, and unit cycle energies by $E_c$.
-The finite vectors $(\sqrt{p_c E_c(x)})_c$ and
-$(C\sqrt{p_c E_c(z)})_c$ have norms tending to one and inner product
-tending to one by (4.1) applied cycle by cycle. Their difference tends
-to zero. Since the shorter cycles have strictly smaller constants, the
-total short-cycle energies of both $x$ and $z$ tend to zero (otherwise
-their weighted cross bound would lose a fixed amount). All length-five
-weights have a convergent subsequence. A cycle with positive limiting
-weight controls all pairwise differences by its energy. Stationary
-centering then bounds the vectors themselves, so pass to limits
-$x,z$ and $y=0$. The limiting length-five energy of $x$ sums to one.
-
-On every surviving five-cycle, equality holds in its Fourier bound and
-$E_c(x)=C^2 E_c(z)$ in the limit, since all individual gaps are
-nonnegative. Let $x^\circ,z^\circ$ denote arithmetic centering and
-$J_c=(L_c-L_c^\top)/2$. Equality forces $x^\circ$ into the first
-harmonic pair, the only modes with maximum quotient. Equality in
-Cauchy–Schwarz gives $L_c^\top x=C^2 D_c z$ (the factor follows from
-the energy ratio). Thus, with $d=1-\cos(2\pi/5)$,
+For arbitrary finite positive exits $k_i$, every nonconstant real readout
+and every $\omega>0$, the strict inequality is
 $$
- J_c x=d(x^\circ-C^2 z^\circ),\qquad L_c z=d x^\circ .
+ \boxed{\quad R(\omega)<12/5.\quad}
 $$
-The second identity follows on these modes from
-$L_c L_c^\top=2D_c$ and $C^2=2/d$.
-The pairs $(x_i,z_i)$ are distinct because $x^\circ$ is a nonzero
-sinusoid and $J_c x$ its nonzero quadrature, tracing five distinct
-points. Consequently every shorter cycle has positive limiting
-$E_c(x)+E_c(z)$, so even its weight tends to zero.
+The preceding real-pole family thus gives the **supremum** even when
+restricted to one-way cycles with real poles. The proof below uses an exact
+finite polynomial certificate.
 
-For each member of the sequence the resolvent equations imply
-$x_i[L(z-x)]_i=y_i[Ly]_i$, eliminating both frequency and stationary
-weights. In the limit $L(z-x)=-J_c x$ since all surviving cycles give
-the same vector above and their weights sum to one. Hence
-$x_i(J_c x)_i=0$ at every vertex. A nonconstant sinusoid plus an offset
-has at most two zeros on the five distinct phases, as does its
-quadrature. They cannot cover five vertices. This contradiction gives
-a strict upper bound without identifying the optimal five-state chain.
+**Reduction to four real input coordinates.** Let $P$ shift a vector to
+its next entry, $N=I-P$, $m_i=\omega/k_i$, $M_0=\operatorname{diag}(m_i)$.
+For the centered readout set $f_i=g_i/k_i$. Stationarity gives
+$\mathbf1^\top f=0$ and conversely every such $f$ is allowed. Write
+$(N+iM_0)(x+iy)=f$. Then $d_i=y_{i+1}-y_i=m_i x_i$ and
+$\sum_i m_i y_i=0$. The real part gives $f=Nx-M_0y$. Since
+$N+N^\top=N^\top N$, taking real parts after multiplication by
+$(x+iy)^*$ gives
+$$
+ S(0)/J=\|f\|^2,\qquad S(\omega)/J=2f^\top x
+ =\|Nx\|^2+\|Ny\|^2.
+$$
+We prove the stronger inequality
+$$
+ 12\|f\|^2-5\|Nx\|^2-6\|Ny\|^2>0\qquad(f\ne0). \tag{4.3}
+$$
+
+Let $B$ have columns $e_j-e_5$, $1\le j\le4$, and put
+$$
+ K=\begin{pmatrix}N&-M_0\\ M_0&N\end{pmatrix},\qquad
+ U=\binom B0,\qquad G=(0\ \ N),\qquad Z=K^{-1}U.
+$$
+Indeed $K$ is invertible since $\det(N+iM_0)=\prod_i(1+i m_i)-1$
+and the product has modulus greater than one. For $f=Bv$ the stacked
+potential is $Zv$. Thus (4.3) asks for positive definiteness of
+$$
+ W=12B^\top B-5(U^\top Z+Z^\top U)-Z^\top G^\top G Z .
+$$
+The Schur complement gives a polynomial with low degree in each variable,
+$$
+ p(m)=\det\begin{pmatrix}
+ 12B^\top B&5U^\top&U^\top\\
+ U&K&0\\
+ 5U&-G^\top G&K^\top
+ \end{pmatrix}
+ =(\det K)^2\det W .
+$$
+If $p>0$ on the positive orthant, $W$ stays nonsingular there. At
+$m_i=t\to\infty$ it tends to $12B^\top B>0$. By connectedness and
+continuity of its eigenvalues it is then positive definite everywhere.
+
+**Exact sign certificate for $p$.** The
+[integer checker](../tests/test_five_certificate.py) implements the
+following finite expansions. It uses arbitrary-precision integers with
+exact division checks and no floating-point sign tests.
+
+1. Each $m_i$ appears in only four rows, so its degree is at most four.
+   Evaluate the displayed determinant by fraction-free elimination at
+   $\{-2,-1,0,1,2\}^5$, using the block matrix even if $K$ is singular.
+   Interpolate one axis at a time with the inverse Vandermonde matrix.
+   The checker verifies the scaled inverse and divisibility. Cyclic
+   relabeling preserves $p$ since it conjugates the shift to itself and
+   changes the integer basis of the sum-zero lattice by a unimodular
+   matrix. The symmetry on the positive orthant is a polynomial identity.
+2. For each bit mask $I$ set $m_i=1/q_i$ at its ones and $m_i=q_i$
+   elsewhere, $0<q_i\le1$. Multiplying by $\prod_{i\in I}q_i^4$ reverses
+   the corresponding coefficient axes. Call the result $p_I$. Start with
+   the full box $(0,1]^5$. On each box use $p_I$ itself except when
+   $I=10100$ and all five lower endpoints are zero. There use
+   $p_I-168q^\top A q$ with
+   $$
+   A=\begin{pmatrix}
+   97&-42&62&-21&-63\\
+   -42&71&-42&0&0\\
+   62&-42&97&-56&-28\\
+   -21&0&-56&47&12\\
+   -63&0&-28&12&71
+   \end{pmatrix}.
+   $$
+   Its leading principal minors are $97,5123,271635,646450,8330665$.
+   Thus the subtracted term is nonnegative. This correction handles the
+   corner with two separated slow states where the sharp limit occurs.
+3. On each interval $(a/16,b/16]$ substitute
+   $q=(a s+b t)/(16(s+t))$ with $s\ge0$, $t>0$. After clearing the
+   positive denominator to the fourth power, the monomial $q^i$ contributes
+   $16^{4-i}(a s+b t)^i(s+t)^{4-i}$. Apply this transform in each of the
+   five axes. Accept the box if all coefficients are nonnegative and the
+   coefficient of $\prod_i t_i^4$ is positive. This also covers included
+   upper endpoints. Otherwise bisect the next coordinate in cyclic order,
+   starting at the first, and repeat on both halves from the original $p_I$.
+
+All branches terminate within 20 bisections along a path. The counts of
+accepted boxes, up to cyclic rotation of the masks, are
+
+| Mask | 00000 | 10000 | 10100 | 11000 | 11010 | 11100 | 11110 | 11111 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Boxes | 1 | 6 | 84 | 1 | 10 | 1 | 1 | 1 |
+
+This proves $p>0$, hence (4.3) and the strict ratio bound.
+[Lean](../formal/GhostOpen/Five.lean) checks the corner quadratic by
+squares, the quartic expansions, the positive-term argument and the final
+ratio implication over rationals. The integer checker performs the
+determinant interpolation and exhaustive coefficient tests. Sampling
+rates plays no part in the proof.
+
+### [Exact Theorem / Analytical Proof] A narrower interval for general five-state chains
+
+For arbitrary irreducible generators the conclusion here is
+$$
+ \boxed{\qquad 12/5\le B_5<2581/900<\csc^2(\pi/5).\qquad} \tag{4.4}
+$$
+The cycle decomposition in §4C applies to energies and bilinear forms.
+The resolvent equations $L(x-z)=\omega\Pi y$, $Ly=-\omega\Pi x$ couple
+all cycles, so (4.3) cannot simply be summed over them.
+
+Write $\|v\|_L^2=\operatorname{Re}(v^*Lv)$, allowing complex vectors.
+This is a norm modulo constants. The Fourier proof of (4.1) applies
+unchanged with conjugate transpose and $C=\csc(\pi/5)$. Combine
+identical cycles and normalize their weights to sum to one, rescaling
+$\omega\Pi$ by the same factor. Split into two cases.
+
+**No five-cycle has weight above $54/55$.** The allowed weights form a
+simplex cut by these upper bounds. Its vertices are a single shorter
+cycle or a five-cycle of weight $54/55$ paired with any distinct cycle
+of weight $1/55$. Indeed two coordinates strictly between their bounds
+can be varied oppositely, and at most one five-cycle can be at its cap.
+Short cycles alone have squared constant at most 2. For the pairs,
+relabel the first cycle as $N$ above. Ground the last coordinate and
+let $H$ be the resulting principal block of $54N+L_c$.
+
+For each of the $10+20+30+23=83$ possible partners, the Hermitian matrix
+$$
+ 41(H+H^\top)+30i(H-H^\top)
+$$
+is positive definite. The [same checker](../tests/test_five_certificate.py)
+enumerates simple cycles starting at their smallest vertex and verifies
+all eight leading minors of the real representation
+$\left(\begin{smallmatrix}D&-J\\J&D\end{smallmatrix}\right)$ with
+$D=41(H+H^\top)$ and $J=30(H-H^\top)$ by integer elimination.
+[Lean](../formal/GhostOpen/Five.lean) independently checks the four
+Hermitian leading minors directly over Gaussian integers.
+For $D_H=(H+H^\top)/2$ and $J_H=(H-H^\top)/2$, conjugate the Hermitian
+test by $D_H^{-1/2}$ and use the paired eigenvalues of the skew matrix
+$D_H^{-1/2}J_HD_H^{-1/2}$. Its norm is strictly below $41/30$.
+Consequently the squared sector constant is below
+$1+(41/30)^2=2581/900$. The maximum over this finite list and 2
+is still strictly below that number. Summation as in §4C preserves this
+uniform bound.
+
+**One five-cycle has weight above $54/55$.** Scale its weight to one.
+Now $L=N+S$ where $S$ is a sum of other cycles of total weight $T<1/54$.
+Write $\|\cdot\|_0$ for the energy norm of $N$. Each embedded cycle
+matrix has Euclidean norm at most 2. On arithmetic-mean-zero vectors
+the least eigenvalue of $(N+N^\top)/2$ is $1-\cos(2\pi/5)$. Subtracting
+arithmetic means therefore gives
+$$
+ |u^*Sv|\le C^2 T\|u\|_0\|v\|_0,\qquad
+ \|v\|_0^2\le\|v\|_L^2\le(1+C^2T)\|v\|_0^2.
+$$
+Let $M_0$ now denote the scaled positive diagonal $\omega\Pi$,
+$h=(L+iM_0)^{-1}Lz$, $h_0=(N+iM_0)^{-1}Nz$. For real $z$ the one-way
+result gives $\|h_0\|_0\le\sqrt{12/5}\|z\|_0$ since $f=Nz$ is sum-zero.
+From $L(z-h)=iM_0h$ we get
+$\|z-h\|_L^2=\operatorname{Re}z^*L(z-h)$, so
+$\|z-h\|_L\le C\|z\|_L$. Finally
+$$
+ (N+iM_0)(h-h_0)=S(z-h).
+$$
+Taking the real inner product with $h-h_0$ bounds
+$\|h-h_0\|_0\le C^2 T\|z-h\|_0$. The triangle inequality gives
+$$
+ R=\frac{\|h\|_L^2}{\|z\|_L^2}
+ \le(1+C^2T)(\sqrt{12/5}+C^3 T)^2
+ <\frac{19}{18}\left(\frac{31}{20}+\frac{171}{1800}\right)^2
+ <\frac{2581}{900},
+$$
+using $C^2=2+2/\sqrt5<3$ and $C<171/100$. The two uniform estimates
+prove (4.4). They leave open whether multiple cycles can beat $12/5$.
 
 ### [Exact Theorem / Analytical Proof] The separated fast/slow limit for any state count
 
@@ -761,7 +892,10 @@ $-,+,-,+,-,+$ at $c,1000,b,10000,a,20000$. With zero this accounts for
 six real roots. [Lean](../formal/GhostOpen/Five.lean) checks the DC and
 complex resolvent equations and ratios for both chains. As in 4D's
 Erlang example a finite rate can outperform a separated limit. Here it
-beats the optimal limit over **all** such block patterns.
+beats the optimal limit over **all** such block patterns. The bounds
+for two through four states in §4C and the one-way theorem in §4E show
+that **six is the first one-way cycle length with a finite-rate breach
+of $T_M$**. For unrestricted chains the first breach is at five or six.
 
 ## [Exact Theorem / Analytical Proof] 4G. When the uniform ring overtakes the fast/slow limit
 
@@ -818,6 +952,18 @@ For $M=5$, `five_state_search` uses the same quotient with all twenty
 off-diagonal rates in $[10^{-7},10^7]$ (seeds 555–558, 60 candidates per
 start, up to 140 generations). The best ratios were 2.399710, 2.399714,
 2.399645 and 2.399647. All approached $12/5$ from below. The full centered
-resolvent for the winner agreed to within $6\times10^{-8}$. A finite
-search cannot exclude better chains. The proved interval remains
-$12/5\le B_5<\csc^2(\pi/5)$.
+resolvent for the winner agreed to within $6\times10^{-8}$.
+
+A second scan (seed 559) used 12,000 dense and 12,000 sparse generators
+with present rates log-uniform on $[10^{-2},10^2]$. The sparse ensemble
+kept a directed five-cycle and included each other edge independently
+with probability 0.2. Readout-optimized maxima were 1.525038 and 2.393007.
+
+Three L-BFGS-B runs (seed 59) allowed all twenty rates in $[10^{-9},10^4]$.
+Initial base-ten log rates on the directed cycle were $(-1,1,-1,1,1)$
+plus independent normal noise of standard deviation 0.2, with the other
+log rates uniform on $[-5,-3]$. All three gave 2.399991 to six places.
+The best had all fifteen off-cycle rates below $1.01\times10^{-9}$.
+Its full resolvent gave 2.39999101363 versus 2.39999101336 from the
+energy quotient. The initialization favors this topology. These results
+give numerical lower bounds and cannot decide equality in (4.4).

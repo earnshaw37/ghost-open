@@ -9,7 +9,7 @@ from math import cos, expm1, frexp, ldexp, pi, sin, sqrt, tan, tanh
 from random import Random
 
 import numpy as np
-from scipy.optimize import differential_evolution
+from scipy.optimize import differential_evolution, minimize
 from scipy.sparse.csgraph import connected_components
 from scipy.special import expit
 
@@ -118,7 +118,7 @@ def cycle_generator(exits, affinity=np.inf):
 
 
 def fast_slow_limit(states):
-    """Optimal separated-block quotient, not a bound on finite rates."""
+    """Optimal separated-block quotient, sharp for one-way cycles through five."""
     if not isinstance(states, (int, np.integer)) or states < 2:
         raise ValueError("need at least two states")
     m = int(states)
@@ -363,16 +363,22 @@ def _rate_search(states, seed, starts, generations, log_limit, popsize):
         )
         winners.append(fit)
     best = min(winners, key=lambda fit: fit.fun)
-    a, v, q = _readout_operators(best.x, states)
-    h = v[0] @ np.linalg.eigh(a[0])[1][:, -1]
-    u = -q[0, :, :n] @ h
-    u /= u[np.abs(u).argmax()]
     return {
         "seed": seed, "starts": starts, "population": popsize * dimensions,
         "max_generations": generations, "log10_rate_bounds": [-log_limit, log_limit],
         "best_per_start": [float(-fit.fun) for fit in winners],
+        **_search_witness(best, states),
+    }
+
+
+def _search_witness(fit, states):
+    a, v, q = _readout_operators(fit.x, states)
+    h = v[0] @ np.linalg.eigh(a[0])[1][:, -1]
+    u = -q[0, :, :-1] @ h
+    u /= u[np.abs(u).argmax()]
+    return {
         "generator": q[0].tolist(), "readout": u.tolist(), "frequency": 1.0,
-        "ratio": float(-best.fun),
+        "ratio": float(-fit.fun),
         "resolvent_ratio": scalar_psd(q[0], u, 1) / scalar_psd(q[0], u, 0),
     }
 
@@ -385,6 +391,78 @@ def four_state_search(seed=444, starts=4):
 def five_state_search(seed=555, starts=4):
     """Independent differential evolutions over all 20 positive rates."""
     return _rate_search(5, seed, starts, 140, 7, 3)
+
+
+def _five_scan(seed=559, count=12_000):
+    """Optimize the readout on dense and sparse chains with a directed backbone."""
+    rng = np.random.default_rng(seed)
+    edges = ~np.eye(5, dtype=bool)
+    cycle = np.roll(np.eye(5, dtype=bool), 1, axis=1)
+    result = {"seed": seed, "per_ensemble": count, "log10_rate_bounds": [-2, 2]}
+    for label in ("dense", "sparse"):
+        logs = rng.uniform(-2, 2, (count, 20))
+        if label == "sparse":
+            # -inf denotes an absent edge. Every cycle edge stays positive.
+            keep = (rng.random(logs.shape) < .2) | cycle[edges]
+            logs[~keep] = -np.inf
+        forms, _, _ = _readout_operators(logs, 5)
+        result[label + "_max"] = float(np.linalg.eigvalsh(forms)[:, -1].max())
+    return result
+
+
+def _five_local_search(seed=59):
+    """Start near a cycle, allowing all twenty rates to move independently."""
+    rng = np.random.default_rng(seed)
+    edges = ~np.eye(5, dtype=bool)
+    cycle = np.roll(np.eye(5, dtype=bool), 1, axis=1)
+    low, high = -9, 4
+    step = 1e-3
+    offsets = step*np.eye(20)
+
+    def objective(x):
+        # Central differences on the smooth extension outside the search box.
+        logs = np.vstack([x, x-offsets, x+offsets])
+        values = -np.linalg.eigvalsh(_readout_operators(logs, 5)[0])[:, -1]
+        return values[0], (values[21:]-values[1:21])/(2*step)
+
+    fits = []
+    for _ in range(3):
+        x = rng.uniform(-5, -3, (5, 5))
+        x[cycle] = [-1, 1, -1, 1, 1] + rng.normal(0, .2, 5)
+        fits.append(minimize(
+            objective, x[edges], method="L-BFGS-B", jac=True, bounds=[(low, high)]*20,
+            options={"gtol": 1e-9, "ftol": 1e-13, "maxiter": 100},
+        ))
+    best = min(fits, key=lambda fit: fit.fun)
+    return {
+        "seed": seed, "log10_rate_bounds": [low, high], "starts": len(fits),
+        "best_per_start": [float(-fit.fun) for fit in fits],
+        "max_off_cycle_rate": float(10**best.x[~cycle[edges]].max()),
+        **_search_witness(best, 5),
+    }
+
+
+def five_cycle_powers(exits, f, omega):
+    """DC, real and imaginary difference energies per flux for g_i = k_i f_i."""
+    k = real_array(exits, "exits")
+    f = real_array(f, "centered forcing")
+    if k.shape != (5,) or np.any(k <= 0) or not np.isfinite(omega) or omega <= 0:
+        raise ValueError("require five positive exits and positive frequency")
+    if f.shape != (5,) or not f.any() or abs(f.sum()) > 1e-13*np.max(abs(f)):
+        raise ValueError("require a nonzero five-vector with zero sum")
+    lap = np.eye(5) - np.roll(np.eye(5), 1, axis=1)
+    h = np.linalg.solve(lap + 1j*np.diag(omega/k), f)
+    dx, dy = lap @ h.real, lap @ h.imag
+    return float(f @ f), float(dx @ dx), float(dy @ dy)
+
+
+def _five_approach():
+    rows = []
+    for b in (10, 100, 10_000, 1_000_000):
+        dc, dx, dy = five_cycle_powers([1, b, 1, b, 2*b], [-1, -6, -1, 4, 4], sqrt(b))
+        rows.append({"b": b, "ratio": (dx+dy)/dc, "imaginary_power_per_flux": dy,
+                     "strengthened_gap_per_flux": 12*dc - 5*dx - 6*dy})
+    return {"supremum": fast_slow_limit(5), "approach": rows}
 
 
 def _spectral_examples():
@@ -469,6 +547,9 @@ def experiment():
         "three_state_search": three_state_search(),
         "four_state_search": four_state_search(),
         "five_state_search": five_state_search(),
+        "five_state_scan": _five_scan(),
+        "five_state_local_search": _five_local_search(),
+        "five_cycle": _five_approach(),
         "six_state_breach": six_state_breach(),
         "hierarchy": _clock_hierarchy(),
         "spectral_examples": _spectral_examples(),

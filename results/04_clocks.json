@@ -91,6 +91,106 @@
     "counterexample_frequency": 2.0655786854,
     "counterexample_ratio": 1.00133159811,
     "counterexample_resolvent_ratio": 1.00133159811,
+    "five_cycle": {
+      "approach": [
+        {
+          "b": 10,
+          "imaginary_power_per_flux": 13.830949095,
+          "ratio": 2.23251448223,
+          "strengthened_gap_per_flux": 44.7889821255
+        },
+        {
+          "b": 100,
+          "imaginary_power_per_flux": 1.78103908272,
+          "ratio": 2.38039161005,
+          "strengthened_gap_per_flux": 5.08189739942
+        },
+        {
+          "b": 10000,
+          "imaginary_power_per_flux": 0.0183939119988,
+          "ratio": 2.39980004006,
+          "strengthened_gap_per_flux": 0.0515920662613
+        },
+        {
+          "b": 1000000,
+          "imaginary_power_per_flux": 0.000183999391002,
+          "ratio": 2.399998,
+          "strengthened_gap_per_flux": 0.000515999206448
+        }
+      ],
+      "supremum": 2.4
+    },
+    "five_state_local_search": {
+      "best_per_start": [
+        2.39999101313,
+        2.39999101336,
+        2.39999101336
+      ],
+      "frequency": 1.0,
+      "generator": [
+        [
+          -0.0013352056897,
+          0.0013352026897,
+          1e-09,
+          1e-09,
+          1e-09
+        ],
+        [
+          1e-09,
+          -641.965567401,
+          641.965567398,
+          1e-09,
+          1e-09
+        ],
+        [
+          1e-09,
+          1e-09,
+          -0.00133527236528,
+          0.00133526936528,
+          1e-09
+        ],
+        [
+          1e-09,
+          1e-09,
+          1e-09,
+          -713.239597175,
+          713.239597172
+        ],
+        [
+          713.34559855,
+          1e-09,
+          1e-09,
+          1.00594554155e-09,
+          -713.345598553
+        ]
+      ],
+      "log10_rate_bounds": [
+        -9,
+        4
+      ],
+      "max_off_cycle_rate": 1.00594554155e-09,
+      "ratio": 2.39999101336,
+      "readout": [
+        3.46646842797e-07,
+        1.0,
+        3.46659739723e-07,
+        -0.740683313076,
+        -0.74079283873
+      ],
+      "resolvent_ratio": 2.39999101363,
+      "seed": 59,
+      "starts": 3
+    },
+    "five_state_scan": {
+      "dense_max": 1.5250379302,
+      "log10_rate_bounds": [
+        -2,
+        2
+      ],
+      "per_ensemble": 12000,
+      "seed": 559,
+      "sparse_max": 2.39300662726
+    },
     "five_state_search": {
       "best_per_start": [
         2.39970967007,

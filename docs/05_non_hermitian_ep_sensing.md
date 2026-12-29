@@ -184,6 +184,9 @@ partially observed process can lose information.
   reciprocal symmetric maximum $1/2$.
 * A normal rotation $-gI+(b/2)J$ matches both margin and entropy. Its
   $C=I/g$ and every unit drift tangent gives rate $1/(2g)$.
+  For $s_0=\sigma/(2g)$, its force matrix is
+  $F=I/[g(1+s_0)]$ since $AA^\top=g^2(1+s_0)I$. At positive cost
+  this lies strictly below the reciprocal force benchmark $I/g$.
   Substituting the nominal links $(b/2,-b/2)$ gives snapshot link FI
   $1/(4g^2+b^2)$. At the EP the upper-link tangent also has rate
   $1/(2g)$, so paying more for stronger shear lowers its FI per cost.
@@ -231,6 +234,12 @@ the fixed-drift path maximum. At $m=g$, $d=|w|>0$ every inequality is an
 equality and $(A+gI)^2=0$ with $A+gI\ne0$. In the triangular EP basis
 one can choose left vector $e_2$ so this tangent also splits the eigenvalues.
 For zero cost a reciprocal isotropic drift suffices.
+
+The [Lean certificate](../formal/GhostOpen/Ep.lean) uses
+$s_0=\rho^2/(1-\rho^2)$ and proves the two Rayleigh inequalities
+directly for rational coordinates. Attainment there assumes a rational
+shear $w$ satisfying the matched-cost equation. Over the reals one
+can always choose $w=g\sqrt{s_0}$.
 
 ## [Numerical / Stochastic Observation] Checks
 

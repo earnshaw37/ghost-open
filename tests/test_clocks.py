@@ -11,7 +11,8 @@ import pytest
 
 from ghost_open.clocks import (
     _four_operators, _readout_operators, bipolar_peak, cycle_generator, erlang_ratio,
-    experiment, fast_slow_limit, ring_generator, ring_mode_peak, scalar_psd, simulate_telegraph,
+    experiment, fast_slow_limit, five_cycle_powers, ring_generator, ring_mode_peak, scalar_psd,
+    simulate_telegraph,
     stationary, telegraph_jacobian, telegraph_targets, three_state_generator,
     three_state_peak, uniform_ring_supremum,
 )
@@ -330,6 +331,47 @@ def test_five_real_poles_and_exact_rational_violation(report):
     assert ratio == Fraction(3544856638702, 1489190528035) > Fraction(119, 50)
     assert case["ratio"] == pytest.approx(float(ratio))
     assert case["frequency"] == 10
+
+
+def test_five_cycle_strengthened_bound_and_resolvent(report):
+    rng = np.random.default_rng(4055)
+    for _ in range(100):
+        k = 10**rng.uniform(-2, 2, 5)
+        omega = 10**rng.uniform(-1, 1)
+        f = rng.normal(size=5)
+        f -= f.mean()
+        dc, dx, dy = five_cycle_powers(k, f, omega)
+        assert dy > 0 and 12*dc > 5*dx + 6*dy
+        q, flux = cycle_generator(k), 1/np.sum(1/k)
+        assert scalar_psd(q, k*f, 0)/flux == pytest.approx(dc, rel=1e-9)
+        assert scalar_psd(q, k*f, omega)/flux == pytest.approx(dx+dy, rel=1e-9)
+        # Imaginary part gives d_i = omega*x_i/k_i.
+        h = np.linalg.solve(1j*omega*np.eye(5) - q, k*f)
+        assert np.sum((omega*h.real/k)**2) == pytest.approx(dy, rel=1e-9)
+    five = report["five_cycle"]
+    assert five["supremum"] == 12/5
+    rows = five["approach"]
+    assert all(row["strengthened_gap_per_flux"] > 0 for row in rows)
+    assert all(a["ratio"] < b["ratio"] for a, b in zip(rows, rows[1:]))
+    assert 0 < 12/5 - rows[-1]["ratio"] < 3e-6
+    for k, f, w in (([1]*4, [1, -1, 0, 0, 0], 1), ([1]*5, [0]*5, 1),
+                    ([1]*5, [1]*5, 1), ([1]*5, [1, -1, 0, 0, 0], 0)):
+        with pytest.raises(ValueError):
+            five_cycle_powers(k, f, w)
+
+
+def test_five_state_scan_and_local_search(report):
+    scan = report["five_state_scan"]
+    assert scan["per_ensemble"] == 12_000
+    assert 1 < scan["dense_max"] < scan["sparse_max"] < 12/5
+    search = report["five_state_local_search"]
+    assert len(search["best_per_start"]) == search["starts"] == 3
+    assert 2.39998 < search["ratio"] < 12/5
+    q = np.array(search["generator"])
+    off_cycle = ~(np.eye(5, dtype=bool) | np.roll(np.eye(5, dtype=bool), 1, axis=1))
+    assert np.count_nonzero(q > 0) == 20
+    assert 0 < q[off_cycle].max() == search["max_off_cycle_rate"] < 1e-4
+    assert search["resolvent_ratio"] == pytest.approx(search["ratio"], abs=2e-8)
 
 
 def test_four_state_readout_optimizer_and_affinity_sector():
