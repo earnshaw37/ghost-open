@@ -14,10 +14,225 @@
         "peak_ratio": 1.3333133338
       }
     ],
+    "bipolar_approach": [
+      {
+        "affinity": 4,
+        "fast": 10,
+        "peak_frequency": 2.09434169569,
+        "peak_ratio": 1.15027027512,
+        "slow": 1,
+        "supremum": 1.21355226703
+      },
+      {
+        "affinity": 4,
+        "fast": 1000,
+        "peak_frequency": 22.5470621949,
+        "peak_ratio": 1.21283592309,
+        "slow": 1,
+        "supremum": 1.21355226703
+      },
+      {
+        "affinity": 4,
+        "fast": 100000,
+        "peak_frequency": 225.625230552,
+        "peak_ratio": 1.21354509449,
+        "slow": 1,
+        "supremum": 1.21355226703
+      },
+      {
+        "affinity": 12,
+        "fast": 10,
+        "peak_frequency": 3.40739314818,
+        "peak_ratio": 1.68711171918,
+        "slow": 1,
+        "supremum": 1.81929336108
+      },
+      {
+        "affinity": 12,
+        "fast": 1000,
+        "peak_frequency": 34.93245277,
+        "peak_ratio": 1.8178337028,
+        "slow": 1,
+        "supremum": 1.81929336108
+      },
+      {
+        "affinity": 12,
+        "fast": 100000,
+        "peak_frequency": 349.409314562,
+        "peak_ratio": 1.81927874935,
+        "slow": 1,
+        "supremum": 1.81929336108
+      },
+      {
+        "affinity": "one-way",
+        "fast": 10,
+        "peak_frequency": 3.68189478205,
+        "peak_ratio": 1.84992145244,
+        "slow": 1,
+        "supremum": 2.0
+      },
+      {
+        "affinity": "one-way",
+        "fast": 1000,
+        "peak_frequency": 37.5982416602,
+        "peak_ratio": 1.99834485978,
+        "slow": 1,
+        "supremum": 2.0
+      },
+      {
+        "affinity": "one-way",
+        "fast": 100000,
+        "peak_frequency": 376.059530461,
+        "peak_ratio": 1.99998343163,
+        "slow": 1,
+        "supremum": 2.0
+      }
+    ],
     "counterexample_frequency": 2.0655786854,
     "counterexample_ratio": 1.00133159811,
     "counterexample_resolvent_ratio": 1.00133159811,
+    "four_state_comparison": {
+      "erlang_fast_limit": 1.5,
+      "erlang_max": 1.50213150983,
+      "erlang_optimal_fast": 105.255781179,
+      "erlang_optimal_frequency": 6.13155102256,
+      "uniform_supremum": 1.20710678119,
+      "universal_supremum": 2
+    },
+    "four_state_search": {
+      "best_per_start": [
+        1.99720591061,
+        1.99720067395,
+        1.99680335855,
+        1.99714340769
+      ],
+      "frequency": 1.0,
+      "generator": [
+        [
+          -48.5929021433,
+          4.15118107952e-05,
+          48.592842714,
+          1.79175291701e-05
+        ],
+        [
+          6.01995503288e-05,
+          -48.8303205592,
+          4.61101391997e-05,
+          48.8302142495
+        ],
+        [
+          1.00063376022e-05,
+          0.0218543188307,
+          -0.0218743573995,
+          1.00322311743e-05
+        ],
+        [
+          0.0201225936121,
+          1.00010477572e-05,
+          1.00478788435e-05,
+          -0.0201426425387
+        ]
+      ],
+      "log10_rate_bounds": [
+        -5,
+        5
+      ],
+      "max_generations": 150,
+      "population": 72,
+      "ratio": 1.99720591061,
+      "readout": [
+        -0.995175354313,
+        1.0,
+        2.04031196436e-07,
+        -2.05301581127e-07
+      ],
+      "resolvent_ratio": 1.99720591061,
+      "seed": 444,
+      "starts": 4
+    },
     "four_state_threshold": 5.2678315877,
+    "spectral_examples": {
+      "bipolar": {
+        "exits": [
+          100,
+          1,
+          100,
+          1
+        ],
+        "frequency": 11.8674163068,
+        "ratio": 1.98360134166,
+        "readout": [
+          1,
+          0,
+          -1,
+          0
+        ]
+      },
+      "erlang": {
+        "exits": [
+          100,
+          1,
+          1,
+          1
+        ],
+        "frequency": 6.0,
+        "ratio": 1.50212751427,
+        "readout": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "five": {
+        "exits": [
+          1,
+          100,
+          1,
+          100,
+          200
+        ],
+        "frequency": 10.0,
+        "ratio": 2.38039161005,
+        "readout": [
+          -1,
+          -600,
+          -1,
+          400,
+          800
+        ]
+      },
+      "three": {
+        "exits": [
+          1,
+          1,
+          100
+        ],
+        "frequency": 9.94987437107,
+        "ratio": 1.32029411765,
+        "readout": [
+          0,
+          0,
+          1
+        ]
+      },
+      "uniform": {
+        "exits": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "frequency": 0.910179721124,
+        "ratio": 1.20710678119,
+        "readout": [
+          1,
+          0,
+          -1,
+          0
+        ]
+      }
+    },
     "telegraph": [
       {
         "duration": 10000,

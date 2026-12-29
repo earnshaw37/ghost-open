@@ -1,0 +1,5 @@
+name = "ghost_open"
+defaultTargets = ["GhostOpen"]
+
+[[lean_lib]]
+name = "GhostOpen"
