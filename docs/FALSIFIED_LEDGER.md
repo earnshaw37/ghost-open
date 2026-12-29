@@ -1,0 +1,27 @@
+# Falsification ledger
+
+Each hypothesis below is a statement tested in this repository. None is
+attributed to a particular author or community.
+
+| Hypothesis | [Falsified Hypothesis / Counterexample] | [Exact Theorem / Analytical Proof] Surviving statement |
+|---|---|---|
+| [1A](01_adaptation_and_bode_wall.md) Driving can make the sensitivity log area negative. | A rotating loop raises its entropy rate to 200 while its two signed areas still cancel. | For internally stable rational feedback of relative degree at least two, the integral is fixed by unstable open-loop poles. Relative degree one can change it. |
+| [1B](01_adaptation_and_bode_wall.md) Exact adaptation requires steady dissipation. | In a reversible spin pair, $r-m/\tanh J$ responds to a field on $r$ and returns for every step size. | The no-go concerns a conjugate self-readout. The step **residual** is completely monotone. A field switch can dissipate transiently. |
+| [1B](01_adaptation_and_bode_wall.md) The half-ceiling survives arbitrary cycle currents. | Two driven rings with fixed symmetric rate prefactors give a normalized cross transient below $-3.3$ with both DC derivatives zero. | At equilibrium the absolute envelope is $(1+\lvert\rho\rvert)/2$. Exact adaptation bounds it by $1/2$, including reducible systems. |
+| [2](02_coarse_graining_ceo_control.md) More sensors always improve precision. | At four bits and variance ratio five, three independently compressed sensors lose to two. | The decline requires the marginal-rate prescription. Under a joint charge the optimal Gaussian test-channel precision increases. |
+| [2](02_coarse_graining_ceo_control.md) Equal total rate guarantees equal closed-loop stability. | At growth factor two and eight sensors the strict thresholds are 1 and $4\log_2(11/8)$ bits per sample. | The separation applies to the prescribed per-step Gaussian channels with shared prediction history. Equality gives linear variance growth with process noise. |
+| [3](03_reporter_lag_gauge_triad.md) Reporter circulation or reversal KL proves bath dissipation. | Unequal causal filters produce both from a reversible correlated Gaussian bath. | Reversing the observations and filtering the reversed bath need not agree. Opposite-sign spectral components can even cancel the integrated circulation. |
+| [3](03_reporter_lag_gauge_triad.md) A real spectral loop establishes equilibrium. | A driven bridge and a fully connected driven model have real loops at every frequency. | An imaginary loop witnesses time asymmetry for even observables under separate LTI filters, uncorrelated noises and no frequency mixing. Aliasing can invalidate this inference. |
+| [4](04_temporal_multiplexing_and_clocks.md) Two steady outputs require an irreversible clock. | A reversible telegraph signal gives a rank-two mean map through squared filters with distinct time constants. | Duty and speed are two controls. Zero steady entropy production is established only for the driver. |
+| [4](04_temporal_multiplexing_and_clocks.md) Three-state scalar spectra always peak at DC. | With exit rates $(4,4,16)$ and the indicated asymmetric routing, the ratio exceeds one for $0<\omega<3$ despite real eigenvalues. | Uniform three-state rings cannot peak. For general rates non-normality is necessary, and the precise criterion depends on the readout. |
+| [5](05_non_hermitian_ep_sensing.md) Eigenvalue splitting forces divergent detection precision. | At fixed nonzero decay the steady covariance, spectral information integral and path rate remain finite through coalescence. | Full-state force information per time cancels drift gain exactly. Drift probes may gain or lose. Equilibrium provides no positive entropy denominator. |
+
+## [Numerical / Stochastic Observation] How to challenge the results
+
+The [tests](../tests/) compare analytic responses with perturbed generators,
+condition the Gaussian observations as one vector, simulate reporter
+trajectories and telegraph events, search over six positive rates and
+readouts, and compare a spectral integral with likelihood scores. Small
+floating-point residuals in the [reports](../results/) are retained so
+that cancellations remain visible. The inequalities and limiting arguments
+are proved in the linked notes.

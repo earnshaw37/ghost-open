@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "bridge_entropy_rate": 0.142857142857,
+    "bridge_imag": 0.0,
+    "complete_entropy_rate": 0.28,
+    "complete_imag": 2.71050543121e-20,
+    "dt": 0.125,
+    "grid_rate": 1.09693099299,
+    "grid_rate_mc": 1.10781764834,
+    "grid_rate_se": 0.00986129845735,
+    "omega": 0.1,
+    "omega_mc": 0.101216545527,
+    "omega_se": 0.00142196614937,
+    "path_kl_intercept": 0.514285714286,
+    "path_kl_rate": 1.15714285714,
+    "paths": 8192,
+    "ring_entropy_rate": 2.19722457734,
+    "ring_filtered_imag": 5.22687255644e-07,
+    "ring_imag": 2.65427122007e-05,
+    "seed": 314159,
+    "steps": 32,
+    "z_pair_kl": 0.582221972983,
+    "z_pair_kl_mc": 0.581276426561,
+    "z_pair_kl_se": 0.0146555888327
+  },
+  "classification": "[Numerical / Stochastic Observation]"
+}
