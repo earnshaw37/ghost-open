@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "driven": {
+      "crossing": 7.14142842854,
+      "entropy_rate_over_kB": 200.0,
+      "extra_input_variance_high": 0.399001316281,
+      "intrinsic_variance": 1.0,
+      "log_area_high": 14.7664044454,
+      "log_area_low": -14.7664044454,
+      "log_area_total": 0.0,
+      "peak_frequency": 10.1488915651,
+      "power_dc": 9.80296049407e-05,
+      "power_peak": 26.0
+    },
+    "four_states": {
+      "cross_at_0.25_over_field": 0.560896603445,
+      "entropy_rate_over_kB": 2.19722457734,
+      "self_at_0.25_over_field": 0.662521209069
+    },
+    "passive": {
+      "crossing": 0.935414346693,
+      "entropy_rate_over_kB": 0.0,
+      "extra_input_variance_high": -0.0180982113091,
+      "intrinsic_variance": 1.33333333333,
+      "log_area_high": -0.127725114083,
+      "log_area_low": 0.127725114083,
+      "log_area_total": 0.0,
+      "peak_frequency": 0.0,
+      "power_dc": 1.77777777778,
+      "power_peak": 1.77777777778
+    },
+    "receptor": {
+      "normalized_peak": 0.499727496352,
+      "peak_time": 9.90358750552
+    },
+    "six_states": {
+      "cross_at_1": -3.471149133,
+      "cross_dc": -6.18705087163e-12,
+      "entropy_rate_over_kB": 0.729472528708,
+      "self_at_0.01": 0.491667538812,
+      "self_dc": 6.14563955281e-13
+    },
+    "unstable_open_loop_area": 3.14159265359
+  },
+  "classification": "[Numerical / Stochastic Observation]"
+}
