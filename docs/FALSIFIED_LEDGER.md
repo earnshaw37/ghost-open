@@ -14,13 +14,16 @@ attributed to a particular author or community.
 | [3](03_reporter_lag_gauge_triad.md) A real spectral loop establishes equilibrium. | A driven bridge and a fully connected driven model have real loops at every frequency. | An imaginary loop witnesses time asymmetry for even observables under separate LTI filters, uncorrelated noises and no frequency mixing. Aliasing can invalidate this inference. |
 | [4](04_temporal_multiplexing_and_clocks.md) Two steady outputs require an irreversible clock. | A reversible telegraph signal gives a rank-two mean map through squared filters with distinct time constants. | Duty and speed are two controls. Zero steady entropy production is established only for the driver. |
 | [4](04_temporal_multiplexing_and_clocks.md) Three-state scalar spectra always peak at DC. | With exit rates $(4,4,16)$ and the indicated asymmetric routing, the ratio exceeds one for $0<\omega<3$ despite real eigenvalues. | Uniform three-state rings cannot peak. For general rates non-normality is necessary, and the precise criterion depends on the readout. |
+| [4C–D](04_temporal_multiplexing_and_clocks.md) The uniform four-cycle maximizes scalar peak height. | Its maximum in the one-way limit is $(1+\sqrt2)/2$. Alternating fast positive and negative spikes approach 2 with real decay rates. | The four-state supremum is 2 over all rates and readouts, or $1+\tanh^2(A_*/8)$ under an absolute cycle-affinity cap. |
+| [4D](04_temporal_multiplexing_and_clocks.md) A positive spike with three equal refractory stages has ceiling $3/2$. | At $K/r=100$ and $\omega/r=6$ the ratio is 1.50213. | $3/2$ is the fast-spike limit. The exact family maximum is $16/15+8\sqrt6/45$. |
+| [4E](04_temporal_multiplexing_and_clocks.md) Real eigenvalues force a ceiling of 2 for every state count. | A five-state cycle with exits $(1,100,1,100,200)$ and readout $(-1,-600,-1,400,800)$ gives 2.38039 at $\omega=10$. | The five-state supremum lies in $[12/5,\csc^2(\pi/5))$. Its exact value remains open here. |
 | [5](05_non_hermitian_ep_sensing.md) Eigenvalue splitting forces divergent detection precision. | At fixed nonzero decay the steady covariance, spectral information integral and path rate remain finite through coalescence. | Full-state force information per time cancels drift gain exactly. Drift probes may gain or lose. Equilibrium provides no positive entropy denominator. |
 
 ## [Numerical / Stochastic Observation] How to challenge the results
 
 The [tests](../tests/) compare analytic responses with perturbed generators,
 condition the Gaussian observations as one vector, simulate reporter
-trajectories and telegraph events, search over six positive rates and
+trajectories and telegraph events, search over six and twelve positive rates and
 readouts, and compare a spectral integral with likelihood scores. Small
 floating-point residuals in the [reports](../results/) are retained so
 that cancellations remain visible. The inequalities and limiting arguments

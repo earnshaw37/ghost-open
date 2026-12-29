@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Independent spectral checks and reproducible telegraph estimates."""
 
+from fractions import Fraction
+from itertools import permutations
 import json
 from math import log, pi, sqrt
 
@@ -8,6 +10,7 @@ import numpy as np
 import pytest
 
 from ghost_open.clocks import (
+    _four_operators, bipolar_peak, cycle_generator, erlang_ratio,
     experiment, ring_generator, ring_mode_peak, scalar_psd, simulate_telegraph,
     stationary, telegraph_jacobian, telegraph_targets, three_state_generator,
     three_state_peak,
@@ -241,3 +244,144 @@ def test_random_and_adversarial_search_and_sharpness(report):
     ratios = [row["peak_ratio"] for row in report["approach_to_bound"]]
     assert all(np.diff(ratios) > 0)
     assert 0 < 4 / 3 - ratios[-1] < 3e-5
+
+
+def test_uniform_and_erlang_peaks(report):
+    bounds = report["four_state_comparison"]
+    uniform = report["spectral_examples"]["uniform"]
+    assert uniform["ratio"] == pytest.approx((1 + sqrt(2)) / 2)
+    assert uniform["frequency"]**2 == pytest.approx(2 * (sqrt(2) - 1))
+    assert bounds["uniform_supremum"] == pytest.approx(uniform["ratio"])
+    optimum = bounds["erlang_optimal_fast"]
+    x_star = bounds["erlang_optimal_frequency"]**2
+    assert erlang_ratio(optimum, x_star) == pytest.approx(bounds["erlang_max"])
+    assert erlang_ratio(100, 36) > 1.502
+    assert erlang_ratio(1e6, 1e6) == pytest.approx(1.5, abs=2e-6)
+    for b in (1, 10, 50, optimum, 1000):
+        q = cycle_generator([b, 1, 1, 1])
+        assert np.count_nonzero(np.iscomplex(np.linalg.eigvals(q))) == 2
+        u = [1, 0, 0, 0]
+        dc = scalar_psd(q, u, 0)
+        for x in [0, 1, b, x_star, 5e4]:
+            ratio = scalar_psd(q, u, sqrt(x)) / dc
+            assert ratio == pytest.approx(erlang_ratio(b, x), abs=1e-9)
+            assert ratio <= (9*x*x + 28*x + 36) / (6*(x*x + 3*x + 6)) + 1e-10
+
+
+@pytest.mark.parametrize("affinity", [-np.inf, -12, 0, 1, 4, np.inf])
+def test_bipolar_odd_block_peak_and_full_spectrum(affinity):
+    u = [1, 0, -1, 0]
+    eta = np.tanh(affinity / 8)
+    for k in (1, 5, 6, 100):
+        for chord in (0, 0.1):
+            q = cycle_generator([k, 1, k, 1], affinity)
+            q += chord * (np.roll(np.eye(4), 2, axis=1) - np.eye(4))
+            np.testing.assert_allclose(stationary(q), np.array([1, k, 1, k]) / (2*k + 2))
+            delta = (k-1)**2 - 4*k*eta**2
+            roots = np.roots([1, -(k+1+4*chord), (k+2*chord)*(1+2*chord)+k*eta**2])
+            rates = np.linalg.eigvals(-q)
+            for expected in [0, k+1, *roots]:
+                assert min(abs(rates - expected)) < 1e-9
+            if delta != 0:
+                assert np.all(np.isreal(rates)) == (delta > 0)
+            w, best = bipolar_peak(k, 1, affinity, chord)
+            dc = scalar_psd(q, u, 0)
+            assert scalar_psd(q, u, w) / dc == pytest.approx(best, abs=2e-10)
+            assert best <= 1 + eta**2 + 1e-12
+            for trial in [0, w / 2, 1.25*w, k]:
+                assert scalar_psd(q, u, trial) / dc <= best + 2e-10
+            if not chord:
+                assert (w > 0) == (eta**2 * k * (k+2) > 1)
+                at_p = scalar_psd(q, u, sqrt(k * (1 + eta**2))) / dc
+                assert at_p == pytest.approx(k * (1 + eta**2) / (k+1))
+    if affinity != 0:
+        w, best = bipolar_peak(1e5, 1, affinity, 1e-5)
+        assert 0 < 1 + eta**2 - best < 5e-5
+        for scale in (1e-100, 1e100):
+            peak, ratio = bipolar_peak(1e5 * scale, scale, affinity, 1e-5 * scale)
+            assert (peak / scale, ratio) == pytest.approx((w, best))
+
+
+def test_five_real_poles_and_exact_rational_violation(report):
+    case = report["spectral_examples"]["five"]
+    exits = case["exits"]
+    u = case["readout"]
+    q = cycle_generator(exits)
+    assert np.all(np.isreal(np.linalg.eigvals(q)))
+    # Clear the denominators in the characteristic equation.
+    def polynomial(x):
+        return (1-x)**2 * (100-x)**2 * (200-x) - 100**2 * 200
+
+    assert polynomial(0) == 0
+    assert [polynomial(x) > 0 for x in (1, 50, 100, 150, 200)] == [
+        False, True, False, True, False,
+    ]
+    # Exact solution of (10i I - Q)h = u with a common integer denominator.
+    den = 42548300801
+    re = [-3318691001, -254025001000, 1650948699, 336838739800, 167920982800]
+    im = [29325461080, -3861448930, -29263949030, -12754462040, 20929411940]
+    for i, k in enumerate(exits):
+        j = (i + 1) % len(exits)
+        assert k*(re[i] - re[j]) - 10*im[i] == den*u[i]
+        assert k*(im[i] - im[j]) + 10*re[i] == 0
+    f = [Fraction(g, k) for g, k in zip(u, exits)]
+    assert sum(f) == 0
+    ratio = 2 * sum(a*b for a, b in zip(f, re)) / (den * sum(a*a for a in f))
+    assert ratio == Fraction(3544856638702, 1489190528035) > Fraction(119, 50)
+    assert case["ratio"] == pytest.approx(float(ratio))
+    assert case["frequency"] == 10
+
+
+def test_four_state_readout_optimizer_and_affinity_sector():
+    rng = np.random.default_rng(4040)
+    forms, maps, generators = _four_operators(rng.uniform(-2, 2, (80, 12)))
+    for form, transform, q in zip(forms, maps, generators):
+        # Independently enumerate all cycles and whiten the flux form.
+        affinity = max(
+            sum(log(q[i, j] / q[j, i]) for i, j in zip(c, c[1:] + c[:1]))
+            for n in (3, 4) for c in permutations(range(4), n)
+        )
+        flux = (-stationary(q)[:, None] * q)[:3, :3]
+        root = np.linalg.cholesky((flux + flux.T) / 2)
+        inv = np.linalg.inv(root)
+        sector = np.linalg.norm(inv @ flux @ inv.T, 2)**2
+        assert sector <= 1 + np.tanh(affinity / 8)**2 + 1e-10
+        values, vectors = np.linalg.eigh(form)
+        assert values[-1] <= sector + 1e-10
+        for ratio, v in zip(values, vectors.T):
+            u = -q[:, :3] @ transform @ v
+            assert scalar_psd(q, u, 1) / scalar_psd(q, u, 0) == pytest.approx(
+                ratio, abs=2e-9
+            )
+
+
+def test_all_twelve_rates_adversarial_search(report):
+    search = report["four_state_search"]
+    assert len(search["best_per_start"]) == search["starts"] >= 2
+    assert search["ratio"] == max(search["best_per_start"])
+    assert 1.95 < search["ratio"] < 2
+    assert search["ratio"] == pytest.approx(search["resolvent_ratio"], abs=1e-8)
+    q = np.array(search["generator"])
+    assert np.all(q[~np.eye(4, dtype=bool)] > 0)
+    assert report["bipolar_approach"][-1]["peak_ratio"] > 1.9999
+
+
+def test_invalid_cycle_inputs():
+    for exits in ([1, 1], [1, 0, 1], [1, np.inf, 2], [[1, 2, 3]]):
+        with pytest.raises(ValueError):
+            cycle_generator(exits)
+    with pytest.raises(ValueError):
+        bipolar_peak(1, 2)
+    with pytest.raises(ValueError):
+        bipolar_peak(2, chord=-1)
+    with pytest.raises(ValueError):
+        erlang_ratio(1, -1)
+
+
+def test_cycle_limits_with_extreme_time_scale_separation():
+    # The peak remains representable even when the squared exit ratio is not.
+    w, ratio = bipolar_peak(1e200, 1e-200)
+    assert w == pytest.approx(2**0.25)
+    assert ratio == pytest.approx(2)
+    assert erlang_ratio(1e200, 1e200) == pytest.approx(1.5)
+    assert bipolar_peak(1, 1, chord=1e200) == (0, 1)

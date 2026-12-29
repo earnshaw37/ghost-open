@@ -13,7 +13,7 @@ from scipy.optimize import differential_evolution
 from scipy.sparse.csgraph import connected_components
 from scipy.special import expit
 
-from ._validation import generator_matrix
+from ._validation import generator_matrix, real_array
 
 
 def telegraph_targets(p, speed, taus):
@@ -107,6 +107,60 @@ def ring_mode_peak(states, affinity, k=1):
         return ratio, 0.0
     h = sqrt(1 + ratio**2)
     return ratio, decay * sqrt(h * excess / (2 * ratio + h))
+
+
+def cycle_generator(exits, affinity=np.inf):
+    """Cycle with arbitrary exit rates and shared clockwise probability."""
+    rates = real_array(exits, "exit rates")
+    if rates.ndim != 1 or len(rates) < 3 or np.any(rates <= 0) or np.isnan(affinity):
+        raise ValueError("a cycle needs at least three positive rates and a defined affinity")
+    return rates[:, None] * ring_generator(len(rates), affinity)
+
+
+def bipolar_peak(fast, slow=1.0, affinity=np.inf, chord=0.0):
+    """Global peak for (+1,0,-1,0) with alternating exits and optional chords.
+
+    Each opposite-state pair has symmetric jump rate chord in each direction.
+    The cycle affinity applies to the four perimeter edges.
+    """
+    if not (np.isfinite([fast, slow, chord]).all() and fast >= slow > 0
+            and chord >= 0 and not np.isnan(affinity)):
+        raise ValueError("require fast >= slow > 0, nonnegative chord and defined affinity")
+    # In units of a = fast + 2*chord let h = d/a, k = det/(ad) - 1.
+    # Solve for omega²/det so even well separated exits avoid squaring det.
+    fast, slow, chord = map(float, (fast, slow, chord))
+    scale_a, scale_d = max(fast, chord), max(slow, chord)
+    a = fast / scale_a + 2 * (chord / scale_a)
+    d = slow / scale_d + 2 * (chord / scale_d)
+    h = (scale_d / scale_a) * (d / a)
+    k = (fast / scale_a) * (slow / scale_d) * tanh(affinity / 8)**2 / (a*d)
+    gap = k * (1 + 2*h) - h*h
+    if gap <= 0:
+        return 0.0, 1.0
+    p = h * (1 + k)
+    root = gap / (p + sqrt(p*p + (1 + k)*gap))
+    omega = sqrt(scale_a) * sqrt(scale_d) * sqrt(a*d*(1 + k)*root)
+    # At an interior maximum the ratio equals the ratio of the derivatives.
+    return omega, (1 + k) / (1 + h*h - 2*h*k + 2*p*root)
+
+
+def erlang_ratio(b, x):
+    """Unipolar four-cycle PSD/DC for b=K/r and x=(omega/r)^2."""
+    if not np.isfinite(b) or b <= 0 or not np.isfinite(x) or x < 0:
+        raise ValueError("require finite b > 0 and squared frequency x >= 0")
+    # Scale the rate and frequency polynomials before evaluating them.
+    b, x = float(b), float(x)
+    r = 1 / max(1, b)
+    k = b * r
+    c = (3*k + r)**2
+    linear = 3*k*k - 2*k*r + 3*r*r
+    quadratic = k*k + 3*r*r
+    if x <= 1:
+        h = c + x * (linear + x * (quadratic + r*r*x))
+        return c * (x*x + 3*x + 6) / (6*h)
+    y = 1 / x
+    h = (x*r)*r + quadratic + y * (linear + y*c)
+    return (c / 6) * (1 + 3*y + 6*y*y) / h
 
 
 def three_state_generator(rates):
@@ -219,6 +273,97 @@ def three_state_search(seed=404, count=2048):
     }
 
 
+def _four_operators(log_rates):
+    """Energy matrices for batches of four-state generators at unit frequency."""
+    rates = 10.0 ** np.atleast_2d(log_rates)
+    q = np.zeros((len(rates), 4, 4))
+    q[:, ~np.eye(4, dtype=bool)] = rates
+    q[:, np.arange(4), np.arange(4)] = -q.sum(axis=2)
+    system = q.transpose(0, 2, 1).copy()
+    system[:, -1] = 1
+    prob = np.linalg.solve(system, np.eye(4)[None, :, -1:])[..., 0]
+
+    # Ground the DC potential at state 3. S(0)/2 = hᵀ D h for u = -Q h.
+    flow = -prob[:, :, None] * q
+    d = (flow + flow.transpose(0, 2, 1))[:, :3, :3] / 2
+    # In the quotient by constants, the frequency-one potential is T h.
+    l = q[:, -1:, :3] - q[:, :3, :3]
+    t = np.linalg.solve(l + 1j * np.eye(3), l)
+    root = np.linalg.cholesky(d)
+    v = np.linalg.solve(root, np.eye(3)[None]).transpose(0, 2, 1)
+    a = root.transpose(0, 2, 1) @ t @ v
+    return (a.conj().transpose(0, 2, 1) @ a).real, v, q
+
+
+def four_state_search(seed=444, starts=4):
+    """Independent differential evolutions over all 12 rates, maximizing out u.
+
+    Fix omega=1 by scaling all rates. No sparsity or real-pole constraint.
+    """
+    generations, log_limit, popsize = 150, 5, 6
+
+    def cost(population):
+        a, _, _ = _four_operators(population.T)
+        return -np.linalg.eigvalsh(a)[:, -1]
+
+    winners = []
+    for i in range(starts):
+        fit = differential_evolution(
+            cost, [(-log_limit, log_limit)] * 12, seed=seed + i,
+            popsize=popsize, maxiter=generations,
+            tol=1e-8, polish=False, updating="deferred", vectorized=True,
+        )
+        winners.append(fit)
+    best = min(winners, key=lambda fit: fit.fun)
+    a, v, q = _four_operators(best.x)
+    h = v[0] @ np.linalg.eigh(a[0])[1][:, -1]
+    u = -q[0, :, :3] @ h
+    u /= u[np.abs(u).argmax()]
+    return {
+        "seed": seed, "starts": starts, "population": popsize * 12,
+        "max_generations": generations, "log10_rate_bounds": [-log_limit, log_limit],
+        "best_per_start": [float(-fit.fun) for fit in winners],
+        "generator": q[0].tolist(), "readout": u.tolist(), "frequency": 1.0,
+        "ratio": float(-best.fun),
+        "resolvent_ratio": scalar_psd(q[0], u, 1) / scalar_psd(q[0], u, 0),
+    }
+
+
+def _spectral_examples():
+    """One-way cycles evaluated at specified frequencies, including two witnesses."""
+    examples = {}
+
+    def record(name, exits, readout, frequency):
+        q = cycle_generator(exits)
+        examples[name] = {
+            "exits": exits, "readout": readout, "frequency": frequency,
+            "ratio": scalar_psd(q, readout, frequency) / scalar_psd(q, readout, 0),
+        }
+
+    three = [1, 1, 100]
+    u = [0, 0, 1]
+    record("three", three, u, three_state_peak(cycle_generator(three), u)[0])
+    pulse = [1, 0, -1, 0]
+    record("uniform", [1] * 4, pulse, ring_mode_peak(4, np.inf)[1])
+    record("erlang", [100, 1, 1, 1], [1, 0, 0, 0], 6.0)
+    record("bipolar", [100, 1, 100, 1], pulse, bipolar_peak(100)[0])
+    record("five", [1, 100, 1, 100, 200], [-1, -600, -1, 400, 800], 10.0)
+    return examples
+
+
+def _bipolar_limits():
+    rows = []
+    for affinity in (4, 12, np.inf):
+        for b in (10, 1000, 100_000):
+            w, ratio = bipolar_peak(b, affinity=affinity)
+            rows.append({
+                "affinity": affinity if np.isfinite(affinity) else "one-way",
+                "fast": b, "slow": 1, "peak_frequency": w, "peak_ratio": ratio,
+                "supremum": 1 + tanh(affinity / 8)**2,
+            })
+    return rows
+
+
 def _telegraph_experiment(speed):
     p, taus, duration = 0.4, (0.25, 3.0), 10_000
     dp, ds = 0.05, speed * 0.2
@@ -264,5 +409,16 @@ def experiment():
         "counterexample_frequency": frequency, "counterexample_ratio": ratio,
         "counterexample_resolvent_ratio": scalar_psd(q, u, frequency) / scalar_psd(q, u, 0),
         "three_state_search": three_state_search(),
+        "four_state_search": four_state_search(),
+        "spectral_examples": _spectral_examples(),
+        "bipolar_approach": _bipolar_limits(),
+        "four_state_comparison": {
+            "uniform_supremum": (1 + sqrt(2)) / 2,
+            "erlang_fast_limit": 1.5,
+            "erlang_optimal_fast": 53 + 64 * sqrt(6) / 3,
+            "erlang_optimal_frequency": sqrt(18 + 8 * sqrt(6)),
+            "erlang_max": 16 / 15 + 8 * sqrt(6) / 45,
+            "universal_supremum": 2,
+        },
         "approach_to_bound": approach,
     }
