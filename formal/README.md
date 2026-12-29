@@ -41,13 +41,17 @@ opposite endpoint. The finite-time spin example takes $0<\varepsilon<1$.
 The endpoint $\varepsilon=0$ describes a limit. The notes derive the
 response formula, spectral representation and continuous-time realization.
 
-### [Closure phase, §3B](../docs/03_reporter_lag_gauge_triad.md)
+### [Closure phase and periodograms, §3B and 3D](../docs/03_reporter_lag_gauge_triad.md)
 
 [Phase](GhostOpen/Phase.lean) represents complex numbers as rational pairs.
 `cycle` multiplies the three channel factors and obtains
 $(|h_1|^2 |h_2|^2 |h_3|^2,0)$. Theorem `gainNonnegative` checks the sign.
-The identity includes zero gains. The channel model, noise assumptions
-and inference from a nonreal loop are treated in the notes.
+Theorem `singleWindow` also divides each edge by a common $L>0$ and
+checks the exact real product, zero imaginary part and nonnegativity.
+`distinctTriples` proves the seven-sum identity for ordered pairwise
+distinct indices in `Fin n` with arbitrary rational complex entries.
+Independence, moment assumptions and statistical calibration are treated
+in §3D.
 
 ### [Three-state spectra, §4](../docs/04_temporal_multiplexing_and_clocks.md)
 
@@ -104,3 +108,10 @@ numerators over a common denominator. Theorem `violation` then computes
 $R=3544856638702/1489190528035>119/50$. The notes supply the argument
 from signs to real roots, the spectral reduction, continuity under positive
 rate perturbations and the large-$b$ limit.
+
+`blockGap` verifies the five-state fast-block square and the resulting
+inequality. In the same module, `GhostOpen.Six.shortcut` and
+`GhostOpen.Six.oneWay` check the readout, centering, DC equation,
+both components of the frequency-714 resolvent and the two exact ratios
+above 3. Sections 4E–4G supply the general variational argument, root
+counts and uniform-ring comparison.

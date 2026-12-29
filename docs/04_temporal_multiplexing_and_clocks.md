@@ -650,7 +650,149 @@ has at most two zeros on the five distinct phases, as does its
 quadrature. They cannot cover five vertices. This contradiction gives
 a strict upper bound without identifying the optimal five-state chain.
 
-## [Numerical / Stochastic Observation] Four-state adversarial search
+### [Exact Theorem / Analytical Proof] The separated fast/slow limit for any state count
+
+For a one-way cycle of $M\ge2$ states take $g_i=k_i f_i$ with $\sum f_i=0$,
+$f\ne0$. There are $p\ge1$ slow exits of fixed positive rates. Each is
+followed by a block of $m_j\ge0$ fast exits with rates $b$ times fixed
+positive constants, so $p+\sum m_j=M$. At $\omega=\sqrt b$, the recurrence
+in 4E gives zero limiting potential at each slow state and the suffix sum
+of $f$ at each fast state up to the next barrier. The limiting system is
+invertible, so convergence is uniform on the unit sphere of $f$ for a
+fixed pattern. With $s_j$ the sum in fast block $j$, twice the sum of
+entries times their suffix sums gives
+$$
+ R_\infty=\frac{\sum_{\rm fast}f_i^2+\sum_j s_j^2}{\sum_i f_i^2},
+ \qquad
+ \max_{\text{patterns},\, f}R_\infty
+ = T_M=\frac{2\lfloor M^2/4\rfloor}{M}.
+$$
+For $M=2,\ldots,10$ this gives $1,4/3,2,12/5,3,24/7,4,40/9,5$.
+
+**Two barriers.** To maximize a ratio above one we may take constant
+entries within each fast block and equal slow entries. Indeed, deviations
+with zero block sum add identical squares to numerator and denominator
+on fast states, and only to the denominator on slow states. Write $m,n$
+for the two sizes and $x,y$ for their sums. The denominator is
+$D=x^2/m+y^2/n+(x+y)^2/2$, and the numerator is $D+(x-y)^2/2$.
+For $m,n>0$, Cauchy–Schwarz in the metric of $D$ gives
+$$
+ \max\frac{(x-y)^2}{2D}
+ =\frac12 (1,-1)
+ \begin{pmatrix}1/m+1/2&1/2\\1/2&1/n+1/2\end{pmatrix}^{-1}
+ \begin{pmatrix}1\\-1\end{pmatrix}=\frac{m+n+2mn}{M}.
+$$
+Equality takes the inverse matrix times $(1,-1)^\top$. Thus the maximum
+ratio is $2(m+1)(n+1)/M$. This still holds with one empty block by setting
+its sum to zero and omitting its term. Balancing $m+1,n+1$ gives $T_M$ for
+$M\ge3$. With one barrier the ratio is exactly one by centering, also
+realizing $T_2$. All-slow patterns give zero.
+
+For $M=5$ use $(m,n)=(2,1)$. Doubling numerator and denominator gives
+$(3x^2+4y^2)/(2x^2+2xy+3y^2)$. The [certificate](../formal/GhostOpen/Five.lean)
+checks
+$$
+ 12(2x^2+2xy+3y^2)-5(3x^2+4y^2)=(3x+4y)^2\ge0 .
+$$
+The example in 4E has $(x,y)=(8,-6)$ and attains equality in the limit.
+
+**More barriers.** Let $p\ge3$ and put $T=T_M$, $t=T-1>0$. For constant
+blocks and equal slow entries the required inequality is
+$$
+ \sum_{m_j>0}\frac{t-m_j}{m_j}s_j^2+\frac{T}{p}\Big(\sum_j s_j\Big)^2\ge0.
+$$
+Only a block of size $m>t$ can cause a loss. There can be at most one
+since $m\ge\lfloor M/2\rfloor$ and $\sum m_j\le M-3$.
+Then $n=M-2-m<t$. Holding its sum $x$
+fixed, the minimum of the other terms, including the last square, is
+$$
+ \frac{x^2}{p/T+\sum_{j\ne 1}m_j/(t-m_j)}
+$$
+after numbering that block first. This follows by weighted Cauchy–Schwarz
+on $x=(\sum s_j)-\sum_{j\ne1}s_j$, with equality by proportionality.
+For $F(u)=u/(t-u)$ on $[0,n]$, $F'$ is increasing and at least $1/t>1/T$.
+Thus $F$ is superadditive there and the denominator is at most
+$p/T+F(n-(p-2))\le2/T+F(n)$. The resulting lower bound is exactly
+the two-barrier minimum at sizes $m,n$ with the same $x$, already sufficient.
+This proves the optimization within the separated limit. It gives $B_M\ge T_M$.
+
+## [Falsified Hypothesis / Counterexample] 4F. The separated limit bounds all finite rates
+
+At $M=6$ put $(a,b,c,d)=(14280,4998,119,2)$ and take clockwise exits
+$k=(a,b,c,b,a,d)$. Divert rate $q=6$ from $5\to6$ to $5\to1$, retaining
+the full directed cycle. Use $g=(a,b,0,-b,-a,0)^\top$, $\omega=714$.
+Flow balance gives $\pi=J(1/a,1/b,1/c,1/b,1/a,(1-q/a)/d)$ with $J$
+normalizing. Then $\Pi g=Jf$ with $f=(1,1,0,-1,-1,0)^\top$, so $g$
+is centered. The potential $z=(0,-1,-2,-2,-1,0)^\top$ solves $-Qz=g$
+up to choice of additive constant. Thus $S(0)/2=Jf^\top z=2J$.
+
+For $h=(714iI-Q)^{-1}g$ the real and imaginary numerators over $267297990$ are
+$$
+ \begin{pmatrix}
+ 542348580&274019662&-97755&-521387685&-266417570&62010\\
+ 20618560&47735989&86881655&86295125&11811170&-1519010
+ \end{pmatrix}.
+$$
+Substitution gives
+$$
+ R=\frac{f^\top\operatorname{Re}h}{2}
+   =\frac{534724499}{178198660}>3=T_6 .
+$$
+Expanding over the two possible directed cycles gives
+$$
+ \det(-Q-\lambda I)=(a-\lambda)^2(b-\lambda)^2(c-\lambda)(d-\lambda)
+ -ab^2c(ad-q\lambda).
+$$
+For $\lambda\ge ad/q=4760$ this is positive, while the mean decay
+$\operatorname{tr}(-Q)/6>4760$. Hence some eigenvalues are nonreal.
+
+These poles survive the scalar readout. For $u_j=f^\top Q^j g$, the
+first nine residues modulo 19 are $5,16,14,10,11,12,17,5,5$. Thus
+$\det(u_{i+j})_{0\le i,j<5}\equiv1\pmod{19}$. The expansion of
+$f^\top(sI-Q)^{-1}g$ at infinity has coefficients $u_j$ at $s^{-j-1}$.
+A reduced denominator of degree below five would give a shorter linear
+recurrence and a singular matrix. Centering already removes the zero
+mode, so no other mode cancels. Reflection $s\mapsto-s$ in the two-sided
+spectrum adds poles in the opposite half-plane.
+
+The overshoot even survives setting $q=0$. The same calculation gives
+$R=3163954811924/1054094808425>3$. Now the polynomial has signs
+$-,+,-,+,-,+$ at $c,1000,b,10000,a,20000$. With zero this accounts for
+six real roots. [Lean](../formal/GhostOpen/Five.lean) checks the DC and
+complex resolvent equations and ratios for both chains. As in 4D's
+Erlang example a finite rate can outperform a separated limit. Here it
+beats the optimal limit over **all** such block patterns.
+
+## [Exact Theorem / Analytical Proof] 4G. When the uniform ring overtakes the fast/slow limit
+
+In 4B let $u=|\nu|/\sqrt P$. At the maximizing frequency, substitution
+gives $1$ for $u\le1/2$ and $1/[4u(1-u)]$ otherwise. This is nondecreasing
+in $u$. Each mixture's ratio is a convex combination of mode ratios
+weighted by DC powers. The fundamental of the uniform one-way ring has
+the largest $u=\cos(\pi/M)$ and therefore realizes the supremum
+(in the DC limit for $M=3$)
+$$
+ U_M=\frac{1}{4\cos(\pi/M)[1-\cos(\pi/M)]},\qquad
+ \lim_{M\to\infty}\frac{U_M}{M^2}=\frac{1}{2\pi^2}.
+$$
+The limit follows from $1-\cos x\sim x^2/2$. In particular
+$U_3=1$, $U_4=(1+\sqrt2)/2$ and $U_5=(1+\sqrt5)/2$.
+
+For $3\le M\le9$, take $v=3.14/M$ and $C=1-v^2/2+v^4/24$.
+The alternating Taylor bound gives $\cos(\pi/M)<C$. Substitution of
+these rationals into $1/[4C(1-C)]$ gives successive strict upper bounds
+$1.001,1.209,1.620,2.157,2.805,3.559,4.416$, each below $T_M$.
+For every $M\ge10$, $1-\cos x<x^2/2$ gives
+$U_M>M^2/(2\pi^2)>M/2\ge T_M$. The first crossing is
+$U_{10}\simeq5.3708>5$.
+
+The fundamental's rotation-to-decay ratio grows like $M/\pi$. Its
+quadratic peak height eventually beats the linear gain from grouping
+signed spikes between long waits. This comparison concerns two specific
+idealizations of sequential clocks. The crossing imposes no minimum
+state count on real biochemical oscillators and does not locate $B_M$.
+
+## [Numerical / Stochastic Observation] Four- and five-state adversarial searches
 
 `four_state_search` fixes $\omega=1$ by joint rescaling of rates and
 frequency. Four independent differential evolutions (seeds 444–447,
@@ -658,7 +800,7 @@ frequency. Four independent differential evolutions (seeds 444–447,
 rates over $[10^{-5},10^5]$ in log coordinates. Every candidate was
 optimized over all real scalar readouts. With the last component of $z$
 grounded, set $u=-Qz$. On differences from that last component the
-decay operator has entries $B_{ij}=q_{4j}-q_{ij}$ for $i,j<4$ in
+decay operator has entries $B_{ij}=q_{Mj}-q_{ij}$ for $i,j<M$ in
 one-based indexing. Write $T=(B+iI)^{-1}B$, and let $D_g$ be the
 grounded principal block of $D$. The ratio is the Rayleigh quotient
 of $\operatorname{Re}(T^*D_g T)$ against $D_g$. Cholesky whitening
@@ -671,3 +813,11 @@ the finite-affinity sequences and the [plotted examples](../figures/fig2_reporte
 The Erlang and five-state frequencies there are test points. The search
 gives numerical lower bounds only. Sections 4C–4D prove the four-state
 supremum including topologies with missing edges outside the search box.
+
+For $M=5$, `five_state_search` uses the same quotient with all twenty
+off-diagonal rates in $[10^{-7},10^7]$ (seeds 555–558, 60 candidates per
+start, up to 140 generations). The best ratios were 2.399710, 2.399714,
+2.399645 and 2.399647. All approached $12/5$ from below. The full centered
+resolvent for the winner agreed to within $6\times10^{-8}$. A finite
+search cannot exclude better chains. The proved interval remains
+$12/5\le B_5<\csc^2(\pi/5)$.

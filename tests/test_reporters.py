@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[Numerical / Stochastic Observation] Regression and adversarial checks for 3."""
 
-from itertools import combinations
+from itertools import combinations, permutations, product
 
 import numpy as np
 import pytest
@@ -174,9 +174,14 @@ def test_irreversible_bridge_and_complete_graph(edge, expected_rate):
         assert_allclose(rep.triad(s), expected, rtol=2e-14)
 
 
-def test_fixed_seed_trajectory_scores_and_refinement():
+@pytest.fixture(scope="module")
+def report():
+    return rep.experiment()
+
+
+def test_fixed_seed_trajectory_scores_and_refinement(report):
     short = rep.trajectories(paths=1024)
-    full = rep.experiment()
+    full = report
     assert_allclose(full["path_kl_intercept"], 18 / 35)
     assert_allclose(full["path_kl_rate"], 81 / 70)
     for key in ("omega", "z_pair_kl", "grid_rate"):
@@ -189,3 +194,98 @@ def test_fixed_seed_trajectory_scores_and_refinement():
     assert np.all(np.diff(sequence) > 0)
     assert 0 < full["path_kl_rate"] - sequence[-1] < 0.02
     assert 0 < full["z_pair_kl"] < full["path_kl_intercept"] + 0.5 * full["path_kl_rate"]
+
+
+def test_distinct_edges_and_all_deletions_match_enumeration():
+    rng = np.random.default_rng(333)
+    for n in (4, 5, 11):
+        z = rng.normal(size=(2, n, 3)) + 1j*rng.normal(size=(2, n, 3))
+        z[:, 1] = z[:, 0]  # Equal data at distinct indices must be retained.
+        full, deleted, error = rep.loop_jackknife(z)
+
+        def brute(indices):
+            return np.mean([z[:, i, 0]*z[:, j, 1]*z[:, k, 2]
+                            for i, j, k in permutations(indices, 3)], axis=0).imag
+
+        expected = np.stack([brute(np.delete(np.arange(n), i)) for i in range(n)], axis=1)
+        assert_allclose(full, brute(range(n)), atol=2e-14)
+        assert_allclose(deleted, expected, atol=2e-14)
+        assert_allclose(deleted.mean(axis=1), full, atol=2e-14)
+        assert_allclose(error, np.sqrt((n-1)*expected.var(axis=1)))
+        assert_allclose(rep.loop_jackknife(z.conj())[0], -full)
+
+
+def test_rank_one_and_nongaussian_bias_exact_enumeration():
+    # A common independent random phase makes these vectors proper and centered.
+    z = np.array([[1, 1, 1], [1, 1j, 2]])
+    edges = z * np.roll(z.conj(), -1, axis=-1)
+    assert_allclose(edges.prod(axis=1), (abs(z)**2).prod(axis=1))
+    target = edges.mean(axis=0).prod().imag
+    assert target == 3/8
+    for k in (4, 6):
+        draws = edges[list(product(range(2), repeat=k))]
+        plugin = draws.mean(axis=1).prod(axis=1).imag.mean()
+        assert plugin == pytest.approx((1-1/k)*target)
+        assert plugin < (1-1/k**2)*target
+        assert rep.loop_jackknife(draws)[0].mean() == pytest.approx(target)
+
+
+def test_proper_gaussian_plugin_bias_and_block_gram_law():
+    rng = np.random.default_rng(312)
+    s = rep.ring_spectrum(3, 1, 3) + 0.01*np.eye(3)
+    target = rep.triad(s).imag
+    for k in (2, 4, 10):
+        if k >= 3:
+            edges = rep._gaussian_edges(rng, s, k, (60000,))
+        else:
+            z = rep._white(rng, (60000, k, 3)) @ np.linalg.cholesky(s).T
+            edges = (z * np.roll(z.conj(), -1, axis=-1)).mean(axis=1)
+        plugin = edges.prod(axis=1).imag
+        se = plugin.std(ddof=1)/np.sqrt(len(plugin))
+        assert abs(plugin.mean() - (1-1/k**2)*target) < 4*se
+
+
+def test_jump_bin_and_one_window_zero_power():
+    # Integrate the exact finite-record covariance with the triangular lag weight.
+    from scipy.integrate import quad_vec
+
+    duration, f, g = 4, 0.8, 0.3
+    omega = 2*np.pi/duration
+    a, b = 1.5*(f+g), np.sqrt(3)*(f-g)/2
+
+    def integrand(u):
+        return (2/9 * (1-abs(u)/duration) * np.exp(-a*abs(u)-1j*omega*u)
+                * np.cos(b*u+2*np.pi/3))
+
+    expected, _ = quad_vec(integrand, -duration, duration)
+    z = rep._ring_fourier(np.random.default_rng(360), 40000, duration, f, g)
+    assert_allclose(z.sum(axis=1), 0, atol=2e-15)
+    edges = z * np.roll(z.conj(), -1, axis=-1)
+    assert_allclose(edges.prod(axis=1), np.prod(abs(z)**2, axis=1), atol=2e-16)
+    assert (expected**3).imag > 0
+    assert_allclose(edges.mean(axis=0), expected, atol=0.003)
+
+
+def test_loop_test_inputs_and_degenerate_blocks():
+    for bad in (np.ones((3, 3)), np.ones(4), np.zeros((4, 2)), np.full((8, 3), np.nan)):
+        with pytest.raises(ValueError):
+            rep.loop_test(bad)
+    for level in (0, 1, np.nan):
+        with pytest.raises(ValueError):
+            rep.loop_test(np.ones((4, 3)), level)
+    assert not rep.loop_test(np.zeros((4, 3)))
+    assert not rep.loop_test(np.full((6, 3), 1j))
+
+
+def test_fixed_seed_loop_calibration_and_power(report):
+    data = report["inference"]
+    alpha = data["alpha"]
+    margin = 4*np.sqrt(alpha*(1-alpha)/data["trials"])
+    for key in ("reversible_loop", "complete_loop"):
+        assert np.all(abs(np.array(data[key])-alpha) < margin)
+    for key in ("reversible_pair", "ring_loop"):
+        assert np.all(np.diff(data[key]) > 0)
+        assert data[key][-1] > .99
+    assert data["ring_loop"][0] < .1
+    assert data["single_window_max_abs_imag"] < 1e-16
+    assert data["single_window_max_identity_error"] < 1e-16

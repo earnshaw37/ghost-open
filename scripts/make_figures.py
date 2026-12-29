@@ -1,4 +1,4 @@
-"""Draw the three vector figures from the five experiment reports and models."""
+"""Draw the vector figures from the five experiment reports and models."""
 
 from io import StringIO
 import json
@@ -370,6 +370,57 @@ def exceptional_point_tradeoffs():
     return fig
 
 
+def inference_and_clock_crossover():
+    data = report("03_reporters")["inference"]
+    clocks_data = report("04_clocks")
+    fig = Figure(figsize=(11.4, 8.7))
+    section(fig, .959, "A", "Two-channel circulation and three-channel loop at one frequency")
+    left = panel(fig, TOP[0], "False positives and detection power",
+                 "Independent blocks, K", "Rejection (%)")
+    right = panel(fig, TOP[1], "Loop calibration and blind spot",
+                  "Independent blocks, K", "Rejection (%)")
+    counts = data["blocks"]
+    for ax in (left, right):
+        ax.set(xscale="log", xlim=(14, 290))
+        log_axis(ax.xaxis, counts)
+        ax.axhline(100*data["alpha"], color=SLATE, ls="--", lw=1.2, label="Nominal 5%")
+    left.set(ylim=(0, 106), yticks=range(0, 101, 20))
+    right.set(ylim=(0, 10), yticks=range(0, 11, 2))
+    for ax, key, label, marker, color in (
+        (left, "reversible_pair", "Reversible bath · pair", "s", RED),
+        (left, "ring_loop", "Driven ring · loop", "o", BLUE),
+        (right, "reversible_loop", "Reversible bath · loop", "o", GREEN),
+        (right, "complete_loop", "Driven OU · loop", "D", PURPLE),
+    ):
+        ax.plot(counts, 100*np.array(data[key]), marker=marker, color=color,
+                label=label, ms=6, mec="white")
+    left.legend(loc="lower right", bbox_to_anchor=(1, .055), facecolor="white",
+                frameon=True, edgecolor="none", framealpha=1)
+    right.legend(loc="upper left")
+    right.text(.03, .07, f"{data['trials']:,} trials per model", transform=right.transAxes,
+               color=SLATE, fontsize=10)
+
+    section(fig, .476, "B", "Scalar spectral peaks in finite Markov chains")
+    ax = panel(fig, (.095, .097, .875, .29), "Fast and slow blocks versus uniform rotation",
+               "Number of states, M", "Peak / DC power")
+    rows = clocks_data["hierarchy"]
+    states = [r["states"] for r in rows]
+    ax.set(xlim=(1.8, 14.2), ylim=(0, 21), xticks=states, yticks=range(0, 21, 4))
+    for key, label, style, color in (
+        ("sector_bound", "Sector bound   csc²(π/M)", "--", SLATE),
+        ("fast_slow", "Fast/slow limit   2⌊M²/4⌋ / M", "s-", GREEN),
+        ("uniform", "Uniform one-way ring", "o-", BLUE),
+    ):
+        ax.plot(states, [r[key] for r in rows], style, label=label, color=color, ms=5)
+    ax.legend(loc="upper left")
+    breach = clocks_data["six_state_breach"]["ratio"]
+    callout(ax, 6, breach, f"6 states   {breach:.5f} > 3", (-12, 49), RED)
+    crossing = next(r for r in rows if r["uniform"] and r["uniform"] > r["fast_slow"])
+    callout(ax, crossing["states"], crossing["uniform"],
+            f"First crossing   {crossing['uniform']:.4f} > 5", (16, -28), BLUE)
+    return fig
+
+
 def svg_text(figure):
     """Keep vector objects and editable text. Omit RDF and generator metadata."""
     stream = StringIO()
@@ -385,7 +436,7 @@ def make_figures(output=Path("figures")):
     output.mkdir(exist_ok=True)
     with mpl.rc_context(STYLE):
         for index, draw in enumerate((adaptation_and_budgets, reporter_gauge_and_clocks,
-                                      exceptional_point_tradeoffs), 1):
+                                      exceptional_point_tradeoffs, inference_and_clock_crossover), 1):
             path = output / f"fig{index}_{draw.__name__}.svg"
             path.write_text(svg_text(draw()), encoding="utf-8", newline="\n")
 
